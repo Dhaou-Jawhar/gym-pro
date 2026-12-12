@@ -8,6 +8,7 @@ import { firebase } from "@/lib/firebase";
 import type { Dictionary } from "../dictionaries";
 import type { Coach, CoachPrivate } from "./coach";
 import { CoachProfileForm } from "./coach-profile-form";
+import { CoachStudents } from "./coach-students";
 
 export function CoachHome({ uid, defaultName, dict }: { uid: string; defaultName: string; dict: Dictionary }) {
   const t = dict.coach;
@@ -85,8 +86,11 @@ export function CoachHome({ uid, defaultName, dict }: { uid: string; defaultName
         </div>
       </div>
 
-      <h1 className="text-3xl font-bold tracking-tight">{t.studentsTitle}</h1>
-      <p className="rounded-lg border-2 border-dashed border-graphite/15 p-6 text-steel">{t.studentsEmpty}</p>
+      <Link href={`/${lang}/exercises`} className="btn-secondary self-start">
+        {dict.exercises.title}
+      </Link>
+
+      <CoachStudents uid={uid} dict={dict} />
     </section>
   );
 }

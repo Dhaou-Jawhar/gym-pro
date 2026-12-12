@@ -26,19 +26,17 @@ set by hand in the Firestore console, no i18n library (`/[lang]` + JSON dictiona
       BMI computed from weight/height. One coach at a time enforced in rules (latest request must be
       closed). Student home shows the pending request with cancel. `npm run test:rules` covers it.
 
+- [x] **5. Accept students + payment tracking** — coach home lists requests (badge) and students
+      (paid / overdue); `/[lang]/student/{relId}` shows intake + InBody with Accept / Decline (reason),
+      "Mark as paid" (+30 days, max ~3 months ahead) and Remove. Students see declines and can leave.
+      Rules tests cover accept, payments, leaving and suspended coaches.
+
+- [x] **6. Exercise library** — 880 exercises from free-exercise-db (Unlicense, pinned commit) in
+      `src/data/exercises.json` (127 KB, loaded on demand, images from jsDelivr); `/[lang]/exercises` for
+      coaches with search (every word, any order), muscle + equipment filters, custom exercises
+      (`customExercises`, private to the coach). `ExerciseLibrary` takes `onPick` for the program builder.
+
 ## Next
-
-### 5. Coach accepts students + payment tracking
-- Coach home: "Requests" tab with badge → view intake → Accept / Decline (optional reason).
-- Accept sets `paidUntil = today + 30 days`.
-- Coach home: student cards with ✅ Active / 🔴 Payment due; student page with intake, body metrics, "Mark as paid" (+30 days), "Remove student".
-- Student: "Leave coach" (immediate). Declined/left students can request another coach.
-- **Done when:** the full join → accept → mark paid → leave cycle works with two accounts.
-
-### 6. Exercise library
-- Ship the free-exercise-db list (~800 exercises) as a static JSON file; search + filter by muscle and equipment in the browser. No database seeding needed.
-- Coaches create custom exercises (name, muscle, optional image/video link), visible only to them.
-- **Done when:** search finds "bench press" in under a second on a phone; a custom exercise shows only for its coach.
 
 ### 7. Program builder (coach)
 - Week → days (named or rest) → exercises → sets (type, reps or range, suggested kg, rest, notes).
@@ -54,6 +52,7 @@ set by hand in the Firestore console, no i18n library (`/[lang]` + JSON dictiona
 
 ### 9. Polish + launch
 - Approved coaches can edit their profile (decide: re-review or not).
+- Student count on coach cards (needs a counter coaches can't fake, e.g. a server-side update).
 - PNG app icons (iPhone home screen), empty states, offline message.
 - Firestore rules tests with the emulator.
 - Arabic copy review by a native speaker.

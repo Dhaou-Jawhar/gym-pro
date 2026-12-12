@@ -3,12 +3,14 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { deleteApp, initializeApp } from "firebase/app";
 import {
+  Timestamp,
   collection,
   connectFirestoreEmulator,
   doc,
   getDoc,
   getFirestore,
   serverTimestamp,
+  setDoc,
   updateDoc,
   writeBatch,
 } from "firebase/firestore";
@@ -69,12 +71,18 @@ async function requestJoin(db, uid, coachId, { withPointer = true } = {}) {
   });
   if (withPointer) batch.set(doc(db, "students", uid), { currentRelationshipId: relRef.id });
   await batch.commit();
-  return relRef.id;
+  return { relId: relRef.id, metricId: metricRef.id };
 }
+
+const DAY = 24 * 60 * 60 * 1000;
+const inDays = (days) => Timestamp.fromMillis(Date.now() + days * DAY);
 
 const s1 = as("s1");
 const s2 = as("s2");
+const c1 = as("c1");
+const c2 = as("c2");
 let firstRequest;
+let secondRequest;
 
 before(async () => {
   await seed("users/s1", { role: "student" });
@@ -87,7 +95,7 @@ before(async () => {
 after(() => Promise.all(apps.map(deleteApp)));
 
 test("a student can request an approved coach", async () => {
-  firstRequest = await requestJoin(s1, "s1", "c1");
+  ({ relId: firstRequest } = await requestJoin(s1, "s1", "c1"));
 });
 
 test("a second request while one is pending is refused", async () => {
@@ -96,7 +104,7 @@ test("a second request while one is pending is refused", async () => {
 
 test("cancelling frees the student to request another coach", async () => {
   await updateDoc(doc(s1, "relationships", firstRequest), { status: "cancelled" });
-  await requestJoin(s1, "s1", "c2");
+  secondRequest = await requestJoin(s1, "s1", "c2");
 });
 
 test("a request to a coach who is not approved is refused", async () => {
@@ -109,4 +117,55 @@ test("a request without the one-coach pointer is refused", async () => {
 
 test("other students cannot read someone's request", async () => {
   await assert.rejects(getDoc(doc(s2, "relationships", firstRequest)), /permission/i);
+});
+
+// Part 5: accept, payments, leaving.
+
+test("the requested coach can read the student's InBody entry, another coach cannot", async () => {
+  await getDoc(doc(c2, "students", "s1", "bodyMetrics", secondRequest.metricId));
+  await assert.rejects(getDoc(doc(c1, "students", "s1", "bodyMetrics", secondRequest.metricId)), /permission/i);
+});
+
+test("another coach cannot accept the request", async () => {
+  const accept = { status: "active", acceptedAt: serverTimestamp(), paidUntil: inDays(30) };
+  await assert.rejects(updateDoc(doc(c1, "relationships", secondRequest.relId), accept), /permission/i);
+});
+
+test("the coach accepts with the first month paid", async () => {
+  await updateDoc(doc(c2, "relationships", secondRequest.relId), { status: "active", acceptedAt: serverTimestamp(), paidUntil: inDays(30) });
+});
+
+test("mark as paid moves forward but not more than ~3 months ahead", async () => {
+  await updateDoc(doc(c2, "relationships", secondRequest.relId), { paidUntil: inDays(60) });
+  await assert.rejects(updateDoc(doc(c2, "relationships", secondRequest.relId), { paidUntil: inDays(200) }), /permission/i);
+  await assert.rejects(updateDoc(doc(c2, "relationships", secondRequest.relId), { paidUntil: inDays(10) }), /permission/i);
+});
+
+test("the student cannot mark themselves as paid", async () => {
+  await assert.rejects(updateDoc(doc(s1, "relationships", secondRequest.relId), { paidUntil: inDays(90) }), /permission/i);
+});
+
+test("the student leaves and can then request another coach", async () => {
+  await updateDoc(doc(s1, "relationships", secondRequest.relId), { status: "ended", endedAt: serverTimestamp(), endedBy: "student" });
+  await requestJoin(s1, "s1", "c1");
+});
+
+// Part 6: custom exercises.
+
+test("a coach's custom exercises are private to them", async () => {
+  await seed("users/c1", { role: "coach" });
+  const ref = doc(collection(c1, "customExercises"));
+  const exercise = { coachId: "c1", name: "Hip thrust machine", muscle: "glutes", link: "", createdAt: serverTimestamp() };
+  await setDoc(ref, exercise);
+  await getDoc(ref);
+  await assert.rejects(getDoc(doc(c2, "customExercises", ref.id)), /permission/i);
+  await assert.rejects(setDoc(doc(collection(s1, "customExercises")), { ...exercise, coachId: "s1" }), /permission/i);
+  await assert.rejects(setDoc(doc(collection(c1, "customExercises")), { ...exercise, link: "javascript:alert(1)" }), /permission/i);
+});
+
+test("a suspended coach cannot accept requests", async () => {
+  const { relId } = await requestJoin(s2, "s2", "c2");
+  await seed("coaches/c2", { status: "suspended" });
+  const accept = { status: "active", acceptedAt: serverTimestamp(), paidUntil: inDays(30) };
+  await assert.rejects(updateDoc(doc(c2, "relationships", relId), accept), /permission/i);
 });

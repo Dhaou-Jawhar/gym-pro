@@ -28,7 +28,27 @@ export type Relationship = {
   intake: Intake;
   bodyMetricId: string;
   requestedAt: Timestamp;
+  acceptedAt?: Timestamp;
+  paidUntil?: Timestamp; // cash payments: the coach extends it with "mark as paid"
+  declineReason?: string;
+  endedAt?: Timestamp;
+  endedBy?: "student" | "coach";
 };
+
+export type BodyMetric = {
+  date: Timestamp;
+  weightKg: number;
+  bodyFatPct: number;
+  skeletalMuscleKg: number;
+  bmi: number;
+  printout: string; // JPEG data URL or ""
+};
+
+const DAY = 24 * 60 * 60 * 1000;
+export const MONTH_MS = 30 * DAY;
+
+// Overdue students keep access; the badge just tells the coach to collect.
+export const isPaymentDue = (rel: Relationship) => !!rel.paidUntil && rel.paidUntil.toMillis() < Date.now();
 
 // A student is "free" to request a coach when their latest relationship is closed.
 export const isOpen = (rel: Relationship | null | undefined) => rel?.status === "pending" || rel?.status === "active";

@@ -28,7 +28,8 @@ async function signIn(identifier: string, password: string) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username: identifier, password }),
   });
-  const { token, error } = await res.json();
+  // A server error (e.g. missing admin credentials) has no JSON body.
+  const { token, error } = await res.json().catch(() => ({}));
   if (!token) {
     throw { code: error === "tooMany" ? "auth/too-many-requests" : error === "invalid" ? "auth/invalid-credential" : "unknown" };
   }
