@@ -416,6 +416,20 @@
     "noTraining": "Les séances terminées apparaîtront ici.",
     "noLifts": "Les charges des séries cochées apparaîtront ici.",
     "noMetrics": "Aucune mesure pour l’instant.",
-    "error": "Impossible de charger les progrès."
+    "error": "Impossible de charger les progrès.",
+    "range": "Période",
+    "ranges": {
+      "1m": "1 mois",
+      "3m": "3 mois",
+      "6m": "6 mois",
+      "all": "Tout"
+    },
+    "best": "Record",
+    "bestValue": "Record : {value}",
+    "history": "Historique",
+    "date": "Date",
+    "showAll": "Tout voir ({n})",
+    "showLess": "Réduire",
+    "noDataRange": "Rien d’enregistré sur cette période."
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useId, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 
 // Hand-drawn SVG charts: one series each, so no legend; the section title names it.
 // Time always runs left to right, also in Arabic, so the charts are dir="ltr".
@@ -17,6 +17,38 @@ export type LinePoint = { x: number; label: string; value: number };
 export type BarPoint = { label: string; value: number; max: number };
 
 const num = (n: number) => new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(n);
+
+// Round axis steps (1, 2, 2.5, 5 × 10^n) covering lo..hi in about `count` gridlines.
+function niceTicks(lo: number, hi: number, count = 4) {
+  if (hi === lo) [lo, hi] = [lo - 1, hi + 1];
+  const raw = (hi - lo) / (count - 1);
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((n) => n * pow).find((n) => n >= raw)!;
+  const ticks: number[] = [];
+  for (let v = Math.floor(lo / step) * step; v < Math.ceil(hi / step) * step + step / 2; v += step) ticks.push(Math.round(v * 100) / 100);
+  return ticks;
+}
+
+// Up to 4 date labels spread over the axis, never closer than 64px.
+function xTicks(xs: number[]) {
+  const picked: number[] = [];
+  for (let j = 0; j < 4; j++) {
+    const target = PAD.left + (j / 3) * PLOT_W;
+    const i = xs.reduce((best, x, k) => (Math.abs(x - target) < Math.abs(xs[best] - target) ? k : best), 0);
+    if (picked.every((p) => Math.abs(xs[p] - xs[i]) >= 64)) picked.push(i);
+  }
+  return picked;
+}
+
+function XLabels({ xs, labels }: { xs: number[]; labels: string[] }) {
+  const ticks = xTicks(xs);
+  const anchor = (k: number) => (ticks.length < 2 ? "middle" : k === 0 ? "start" : k === ticks.length - 1 ? "end" : "middle");
+  return ticks.map((i, k) => (
+    <text key={i} x={xs[i]} y={H - 6} textAnchor={anchor(k)} className="fill-muted text-[10px]">
+      {labels[i]}
+    </text>
+  ));
+}
 
 // Shared hover/keyboard state: the active index follows the pointer or the arrow keys.
 function useActive(count: number) {
@@ -79,12 +111,28 @@ function Frame({ children, tooltip }: { children: ReactNode; tooltip: ReactNode 
   );
 }
 
-export function LineChart({ points, unit, label, tableCaption }: { points: LinePoint[]; unit: string; label: string; tableCaption: string }) {
+// `bestLabel` marks the highest point (a personal record) with that text.
+// No `tableCaption` = the caller shows the values elsewhere.
+export function LineChart({
+  points,
+  unit,
+  label,
+  tableCaption,
+  bestLabel,
+}: {
+  points: LinePoint[];
+  unit: string;
+  label: string;
+  tableCaption?: string;
+  bestLabel?: string;
+}) {
   const { active, setActive, focus } = useActive(points.length);
+  const gradient = `area${useId().replace(/[^\w-]/g, "")}`;
   const values = points.map((p) => p.value);
-  const pad = Math.max((Math.max(...values) - Math.min(...values)) * 0.2, 1);
-  const lo = Math.floor(Math.min(...values) - pad);
-  const hi = Math.ceil(Math.max(...values) + pad);
+  const pad = (Math.max(...values) - Math.min(...values)) * 0.15;
+  const ticks = niceTicks(Math.min(...values) - pad, Math.max(...values) + pad);
+  const lo = ticks[0];
+  const hi = ticks.at(-1)!;
   const x0 = points[0].x;
   const x1 = points.at(-1)!.x;
   const sx = (x: number) => PAD.left + (x1 === x0 ? PLOT_W / 2 : ((x - x0) / (x1 - x0)) * PLOT_W);
@@ -92,7 +140,10 @@ export function LineChart({ points, unit, label, tableCaption }: { points: LineP
   const xy = points.map((p) => [sx(p.x), sy(p.value)] as const);
   const line = xy.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join("");
   const area = `${line}L${xy.at(-1)![0]},${PAD.top + PLOT_H}L${xy[0][0]},${PAD.top + PLOT_H}Z`;
-  const last = points.at(-1)!;
+  const lastI = points.length - 1;
+  const bestI = bestLabel ? values.lastIndexOf(Math.max(...values)) : -1;
+  // Long histories: dots only where they carry meaning.
+  const showDot = (i: number) => points.length <= 16 || i === lastI || i === bestI || i === active;
   const a = active === null ? null : points[active];
 
   const onPointerMove = (e: PointerEvent<SVGSVGElement>) => {
@@ -112,9 +163,22 @@ export function LineChart({ points, unit, label, tableCaption }: { points: LineP
           onPointerLeave={() => setActive(null)}
           {...focus}
         >
-          {[lo, (lo + hi) / 2, hi].map((v) => (
+          <defs>
+            <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stopColor={BRAND} stopOpacity={0.22} />
+              <stop offset="100%" stopColor={BRAND} stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          {ticks.map((v) => (
             <g key={v}>
-              <line x1={PAD.left} x2={PAD.left + PLOT_W} y1={sy(v)} y2={sy(v)} stroke="rgb(255 255 255 / 0.08)" />
+              <line
+                x1={PAD.left}
+                x2={PAD.left + PLOT_W}
+                y1={sy(v)}
+                y2={sy(v)}
+                stroke="rgb(255 255 255 / 0.07)"
+                strokeDasharray={v === lo ? undefined : "2 3"}
+              />
               <text x={PAD.left - 6} y={sy(v)} dy="0.32em" textAnchor="end" className="fill-muted text-[10px] tabular-nums">
                 {num(v)}
               </text>
@@ -123,28 +187,30 @@ export function LineChart({ points, unit, label, tableCaption }: { points: LineP
           <text x={PAD.left - 6} y={PAD.top - 8} textAnchor="end" className="fill-muted text-[9px]">
             {unit}
           </text>
-          {points.length > 1 && (
-            <>
-              <text x={xy[0][0]} y={H - 6} textAnchor="start" className="fill-muted text-[10px]">
-                {points[0].label}
-              </text>
-              <text x={xy.at(-1)![0]} y={H - 6} textAnchor="end" className="fill-muted text-[10px]">
-                {last.label}
-              </text>
-            </>
-          )}
-          <path d={area} fill={BRAND} fillOpacity={0.1} />
+          <XLabels xs={xy.map(([x]) => x)} labels={points.map((p) => p.label)} />
+          <path d={area} fill={`url(#${gradient})`} />
           <path d={line} fill="none" stroke={BRAND} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
           {a && <line x1={xy[active!][0]} x2={xy[active!][0]} y1={PAD.top} y2={PAD.top + PLOT_H} stroke="rgb(255 255 255 / 0.3)" />}
-          {xy.map(([x, y], i) => (
-            <circle key={i} cx={x} cy={y} r={i === active ? 5.5 : 4} fill={BRAND} stroke={PANEL} strokeWidth={2} />
-          ))}
-          <text x={xy.at(-1)![0] + 9} y={xy.at(-1)![1]} dy="0.32em" className="fill-fg text-[11px] font-semibold tabular-nums">
-            {num(last.value)}
+          <circle cx={xy[lastI][0]} cy={xy[lastI][1]} r={10} fill={BRAND} fillOpacity={0.18} />
+          {xy.map(([x, y], i) =>
+            showDot(i) ? <circle key={i} cx={x} cy={y} r={i === active || i === lastI ? 5 : 4} fill={BRAND} stroke={PANEL} strokeWidth={2} /> : null,
+          )}
+          {bestI >= 0 && (
+            <text
+              x={xy[bestI][0]}
+              y={xy[bestI][1] - 13}
+              textAnchor={bestI === lastI && points.length > 1 ? "end" : "middle"}
+              className="fill-brand-light text-[9px] font-semibold"
+            >
+              {bestLabel}
+            </text>
+          )}
+          <text x={xy[lastI][0] + 13} y={xy[lastI][1]} dy="0.32em" className="fill-fg text-[11px] font-semibold tabular-nums">
+            {num(points[lastI].value)}
           </text>
         </svg>
       </Frame>
-      <DataTable caption={tableCaption} rows={points.map((p) => [p.label, `${num(p.value)} ${unit}`])} />
+      {tableCaption && <DataTable caption={tableCaption} rows={points.map((p) => [p.label, `${num(p.value)} ${unit}`])} />}
     </div>
   );
 }
@@ -181,7 +247,14 @@ export function WeekBars({ points, label, tableCaption, format }: { points: BarP
         >
           {[0, max].map((v) => (
             <g key={v}>
-              <line x1={PAD.left} x2={PAD.left + PLOT_W} y1={base - h(v)} y2={base - h(v)} stroke="rgb(255 255 255 / 0.08)" />
+              <line
+                x1={PAD.left}
+                x2={PAD.left + PLOT_W}
+                y1={base - h(v)}
+                y2={base - h(v)}
+                stroke="rgb(255 255 255 / 0.07)"
+                strokeDasharray={v ? "2 3" : undefined}
+              />
               <text x={PAD.left - 6} y={base - h(v)} dy="0.32em" textAnchor="end" className="fill-muted text-[10px] tabular-nums">
                 {v}
               </text>
@@ -193,16 +266,7 @@ export function WeekBars({ points, label, tableCaption, format }: { points: BarP
               <path d={column(cx(i), h(p.value))} fill={BRAND} />
             </g>
           ))}
-          {points.length > 1 && (
-            <>
-              <text x={cx(0)} y={H - 6} textAnchor="middle" className="fill-muted text-[10px]">
-                {points[0].label}
-              </text>
-              <text x={cx(points.length - 1)} y={H - 6} textAnchor="middle" className="fill-muted text-[10px]">
-                {points.at(-1)!.label}
-              </text>
-            </>
-          )}
+          <XLabels xs={points.map((_, i) => cx(i))} labels={points.map((p) => p.label)} />
         </svg>
       </Frame>
       <DataTable caption={tableCaption} rows={points.map((p) => [p.label, format(p)])} />
