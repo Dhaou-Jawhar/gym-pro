@@ -1,0 +1,68 @@
+import type { Timestamp } from "firebase/firestore";
+
+export const SET_TYPES = ["normal", "warmup", "drop", "failure"] as const;
+export const REPS_PATTERN = "\\d{1,3}(-\\d{1,3})?"; // "10" or "8-12"
+
+export type ProgramSet = {
+  key: string; // stable id, used by student logs (Part 8)
+  type: (typeof SET_TYPES)[number];
+  reps: string;
+  weightKg: number | null; // suggested weight, optional
+  restSec: number;
+};
+
+export type ProgramExercise = {
+  key: string;
+  exerciseId: string;
+  name: string; // copied in, so the week stays readable if a custom exercise is deleted
+  image: string | null;
+  notes: string;
+  sets: ProgramSet[];
+};
+
+// A day with no exercises is a rest day.
+export type ProgramDay = { name: string; exercises: ProgramExercise[] };
+
+// programs/{id}: one week for one student.
+export type Program = {
+  relationshipId: string;
+  coachId: string;
+  studentId: string;
+  weekStart: string; // Monday, "YYYY-MM-DD"
+  status: "draft" | "published";
+  days: ProgramDay[]; // always 7, Monday first
+  updatedAt: Timestamp;
+  publishedAt?: Timestamp;
+};
+
+// programs/{id}/logs/{dayIndex}: what the student actually did, keyed by ProgramSet.key.
+export type DayLog = {
+  sets: Record<string, { weightKg: number | null; done: boolean }>;
+  completed: boolean;
+};
+
+export const newKey = () => crypto.randomUUID();
+
+export const emptyDays = (): ProgramDay[] => Array.from({ length: 7 }, () => ({ name: "", exercises: [] }));
+
+// Fresh keys so a copied week never shares set ids (and logs) with its source.
+export const copyDays = (days: ProgramDay[]): ProgramDay[] =>
+  days.map((d) => ({
+    name: d.name,
+    exercises: d.exercises.map((e) => ({ ...e, key: newKey(), sets: e.sets.map((s) => ({ ...s, key: newKey() })) })),
+  }));
+
+// Dates as "YYYY-MM-DD" handled in UTC so DST never shifts a day.
+export function addDays(isoDate: string, days: number) {
+  const d = new Date(`${isoDate}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+export function mondayOf(date: Date) {
+  const iso = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())).toISOString().slice(0, 10);
+  return addDays(iso, -((date.getDay() + 6) % 7));
+}
+
+export const formatDay = (isoDate: string, lang: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(lang === "ar" ? "ar-TN" : "fr-TN", { ...options, timeZone: "UTC" }).format(new Date(`${isoDate}T00:00:00Z`));

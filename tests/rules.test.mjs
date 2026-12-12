@@ -6,6 +6,7 @@ import {
   Timestamp,
   collection,
   connectFirestoreEmulator,
+  deleteDoc,
   doc,
   getDoc,
   getFirestore,
@@ -83,6 +84,8 @@ const c1 = as("c1");
 const c2 = as("c2");
 let firstRequest;
 let secondRequest;
+let thirdRequest;
+let publishedWeek;
 
 before(async () => {
   await seed("users/s1", { role: "student" });
@@ -147,7 +150,45 @@ test("the student cannot mark themselves as paid", async () => {
 
 test("the student leaves and can then request another coach", async () => {
   await updateDoc(doc(s1, "relationships", secondRequest.relId), { status: "ended", endedAt: serverTimestamp(), endedBy: "student" });
-  await requestJoin(s1, "s1", "c1");
+  thirdRequest = await requestJoin(s1, "s1", "c1");
+});
+
+// Part 7: programs.
+
+test("only the student's coach writes programs, and students only see published weeks", async () => {
+  await updateDoc(doc(c1, "relationships", thirdRequest.relId), { status: "active", acceptedAt: serverTimestamp(), paidUntil: inDays(30) });
+  const week = {
+    relationshipId: thirdRequest.relId,
+    coachId: "c1",
+    studentId: "s1",
+    weekStart: "2026-12-14",
+    status: "draft",
+    days: Array.from({ length: 7 }, () => ({ name: "", exercises: [] })),
+    updatedAt: serverTimestamp(),
+  };
+  const ref = doc(collection(c1, "programs"));
+  await setDoc(ref, week);
+
+  await assert.rejects(setDoc(doc(collection(c2, "programs")), { ...week, coachId: "c2" }), /permission/i);
+  await assert.rejects(getDoc(doc(s1, "programs", ref.id)), /permission/i);
+  await assert.rejects(updateDoc(ref, { studentId: "s2", updatedAt: serverTimestamp() }), /permission/i);
+
+  await updateDoc(ref, { status: "published", publishedAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  await getDoc(doc(s1, "programs", ref.id));
+  await assert.rejects(deleteDoc(ref), /permission/i);
+  publishedWeek = ref.id;
+});
+
+// Part 8: logs.
+
+test("the student logs weights, the coach reads them, nobody else can", async () => {
+  const log = { sets: { "set-1": { weightKg: 60, done: true } }, completed: false, updatedAt: serverTimestamp() };
+  await setDoc(doc(s1, "programs", publishedWeek, "logs", "0"), log);
+  await getDoc(doc(c1, "programs", publishedWeek, "logs", "0"));
+  await assert.rejects(setDoc(doc(c1, "programs", publishedWeek, "logs", "1"), log), /permission/i);
+  await assert.rejects(setDoc(doc(s2, "programs", publishedWeek, "logs", "1"), log), /permission/i);
+  await assert.rejects(getDoc(doc(s2, "programs", publishedWeek, "logs", "0")), /permission/i);
+  await assert.rejects(setDoc(doc(s1, "programs", publishedWeek, "logs", "9"), log), /permission/i);
 });
 
 // Part 6: custom exercises.

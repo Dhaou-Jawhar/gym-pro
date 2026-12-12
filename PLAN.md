@@ -36,19 +36,18 @@ set by hand in the Firestore console, no i18n library (`/[lang]` + JSON dictiona
       coaches with search (every word, any order), muscle + equipment filters, custom exercises
       (`customExercises`, private to the coach). `ExerciseLibrary` takes `onPick` for the program builder.
 
+- [x] **7. Program builder** — `programs/{id}` = one week (7 days, no exercises = rest). Student page
+      lists weeks with New / Duplicate last / Copy from another student; `/[lang]/program/{id}` edits
+      days, exercises (library picker), sets (type, reps "10" or "8-12", kg, rest), notes, order;
+      Save / Publish, unsaved-changes warning, delete drafts. Rules: approved coach of an active
+      relationship writes; students read published weeks only.
+
+- [x] **8. Student training + weight logging** — student home opens this week on today's tab
+      (week picker for others); per set: reps, type, suggested kg, weight used, ✓; day completes when all
+      sets are done. Logs in `programs/{id}/logs/{day}`; "last time" read from the previous week's logs.
+      Coach's week editor shows "Réalisé : …" per exercise and completed sessions.
+
 ## Next
-
-### 7. Program builder (coach)
-- Week → days (named or rest) → exercises → sets (type, reps or range, suggested kg, rest, notes).
-- "+ Add set" copies the previous set; reorder exercises.
-- Draft → Publish; duplicate last week; copy a week from another student.
-- **Done when:** a coach builds and publishes a 4-day week on a phone; the student can't see drafts.
-
-### 8. Student training + weight logging
-- Student home: today's workout, week overview, "My coach" card.
-- Per set: prescribed reps, "last time: X kg", enter weight used, ✓. Day completes when all sets are done.
-- Coach sees completion and logged weights on the student page; past weeks are read-only.
-- **Done when:** a logged weight shows up as "last time" the next week and on the coach's student page.
 
 ### 9. Polish + launch
 - Approved coaches can edit their profile (decide: re-review or not).

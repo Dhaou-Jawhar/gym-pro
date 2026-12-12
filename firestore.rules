@@ -193,6 +193,55 @@ service cloud.firestore {
         ));
     }
 
+    // One week of training for one student. Students only ever see published weeks.
+    match /programs/{id} {
+      function isCoach() {
+        return request.auth != null && resource.data.coachId == request.auth.uid;
+      }
+      // The writer must be the approved coach of an active relationship with this student.
+      function canWrite(d) {
+        let rel = get(relationshipPath(d.relationshipId)).data;
+        return request.auth != null && d.coachId == request.auth.uid
+          && rel.coachId == request.auth.uid && rel.studentId == d.studentId && rel.status == 'active'
+          && get(/databases/$(database)/documents/coaches/$(request.auth.uid)).data.status == 'approved';
+      }
+      function validWeek(d) {
+        return d.keys().hasOnly(['relationshipId', 'coachId', 'studentId', 'weekStart', 'status', 'days', 'updatedAt', 'publishedAt'])
+          && d.weekStart is string && d.weekStart.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && d.status in ['draft', 'published']
+          && d.days is list && d.days.size() == 7
+          && d.updatedAt == request.time;
+      }
+
+      allow read: if isCoach()
+        || (request.auth != null && resource.data.studentId == request.auth.uid && resource.data.status == 'published');
+      allow create: if canWrite(request.resource.data) && validWeek(request.resource.data)
+        && request.resource.data.status == 'draft';
+      // Owner fields never change; only days, status and timestamps.
+      allow update: if isCoach() && canWrite(request.resource.data) && validWeek(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['days', 'status', 'updatedAt', 'publishedAt']);
+      allow delete: if isCoach() && resource.data.status == 'draft';
+
+      // The student's logged weights for one day; the coach can read them.
+      match /logs/{day} {
+        function program() {
+          return get(/databases/$(database)/documents/programs/$(id)).data;
+        }
+
+        allow read: if request.auth != null
+          && (program().coachId == request.auth.uid || program().studentId == request.auth.uid);
+        // Only while the week is published and the student is still with this coach.
+        allow create, update: if request.auth != null
+          && program().studentId == request.auth.uid && program().status == 'published'
+          && get(relationshipPath(program().relationshipId)).data.status == 'active'
+          && day.matches('[0-6]')
+          && request.resource.data.keys().hasOnly(['sets', 'completed', 'updatedAt'])
+          && request.resource.data.sets is map && request.resource.data.sets.size() <= 200
+          && request.resource.data.completed is bool
+          && request.resource.data.updatedAt == request.time;
+      }
+    }
+
     // A coach's own exercises: visible to that coach only.
     match /customExercises/{id} {
       allow read, delete: if request.auth != null && resource.data.coachId == request.auth.uid;

@@ -10,6 +10,7 @@ import { useAuth } from "../../auth-provider";
 import type { Dictionary } from "../../dictionaries";
 import { Avatar } from "../../home/avatar";
 import { MONTH_MS, isPaymentDue, type BodyMetric, type Relationship } from "../../home/relationship";
+import { StudentPrograms } from "../../program/student-programs";
 
 // Coach's view of one request or student (relationships/{id}).
 export function StudentDetail({ dict }: { dict: Dictionary }) {
@@ -144,6 +145,8 @@ export function StudentDetail({ dict }: { dict: Dictionary }) {
           </button>
         </div>
       )}
+
+      {rel.status === "active" && <StudentPrograms relId={id} studentId={rel.studentId} coachId={rel.coachId} dict={dict} />}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{t.intakeTitle}</h2>

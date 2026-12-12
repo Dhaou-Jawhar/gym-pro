@@ -6,6 +6,7 @@ import { firebase } from "@/lib/firebase";
 import type { Dictionary } from "../dictionaries";
 import { Directory } from "./directory";
 import { useCurrentRelationship } from "./relationship";
+import { Training } from "./training";
 
 export function StudentHome({ uid, dict }: { uid: string; dict: Dictionary }) {
   const t = dict.student;
@@ -54,11 +55,13 @@ export function StudentHome({ uid, dict }: { uid: string; dict: Dictionary }) {
         update({ status: "ended", endedAt: serverTimestamp(), endedBy: "student" });
       }
     };
-    // Part 8 replaces the hint with today's workout.
     return (
-      <section className="flex flex-col gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">{t.activeTitle}</h1>
-        <p className="text-steel">{t.activeHint.replace("{coach}", data.coachName)}</p>
+      <section className="flex flex-col gap-6">
+        <p className="rounded-lg bg-plate-blue/5 px-4 py-3">
+          <span className="text-steel">{t.activeTitle} : </span>
+          <span className="font-semibold">{data.coachName}</span>
+        </p>
+        <Training uid={uid} relId={id!} coachName={data.coachName} dict={dict} />
         {alert}
         <button type="button" onClick={leave} disabled={busy} className="self-start text-sm font-semibold text-plate-red underline-offset-4 hover:underline">
           {t.leave}
