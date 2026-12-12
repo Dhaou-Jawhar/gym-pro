@@ -49,14 +49,14 @@ export function RolePicker({ t }: { t: Dictionary["role"] }) {
     <section className="flex flex-col gap-6 pt-6">
       <div>
         <h1 className="text-3xl title">{t.title}</h1>
-        <p className="mt-2 text-steel">{t.subtitle}</p>
+        <p className="mt-2 text-muted">{t.subtitle}</p>
       </div>
 
       <fieldset className="flex flex-col gap-3">
         {options.map((o) => (
           <label
             key={o.value}
-            className="flex cursor-pointer gap-4 rounded-lg border-2 border-graphite/10 bg-white p-4 has-checked:border-plate-blue has-focus-visible:outline-2 has-focus-visible:outline-plate-blue"
+            className="flex cursor-pointer gap-4 rounded-lg border-2 border-fg/10 bg-panel p-4 has-checked:border-brand has-focus-visible:outline-2 has-focus-visible:outline-brand"
           >
             <input
               type="radio"
@@ -64,11 +64,11 @@ export function RolePicker({ t }: { t: Dictionary["role"] }) {
               value={o.value}
               checked={role === o.value}
               onChange={() => setRole(o.value)}
-              className="mt-1 size-5 accent-plate-blue"
+              className="mt-1 size-5 accent-brand"
             />
             <span>
               <span className="block text-lg font-semibold">{o.label}</span>
-              <span className="block text-steel">{o.desc}</span>
+              <span className="block text-muted">{o.desc}</span>
             </span>
           </label>
         ))}

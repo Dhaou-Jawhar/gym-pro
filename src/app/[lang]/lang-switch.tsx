@@ -11,7 +11,7 @@ export function LangSwitch({ label }: { label: string }) {
     <Link
       href={["", next, ...rest].join("/")}
       onClick={() => (document.cookie = `lang=${next}; path=/; max-age=31536000`)}
-      className="rounded-md px-3 py-1.5 text-sm font-medium text-steel hover:bg-graphite/5 focus-visible:outline-2 focus-visible:outline-plate-blue"
+      className="rounded-md px-3 py-1.5 text-sm font-medium text-muted hover:bg-fg/5 focus-visible:outline-2 focus-visible:outline-brand"
     >
       {label}
     </Link>

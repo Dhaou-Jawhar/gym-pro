@@ -20,7 +20,7 @@ export function ExercisesPage({ dict }: { dict: Dictionary }) {
     else if (auth.status === "signedIn" && auth.profile?.role !== "coach") router.replace(`/${lang}/home`);
   }, [auth, lang, router]);
 
-  if (!isCoach) return <p className="pt-6 text-steel">{dict.home.loading}</p>;
+  if (!isCoach) return <p className="pt-6 text-muted">{dict.home.loading}</p>;
 
   return (
     <section className="flex flex-col gap-6 pt-2">

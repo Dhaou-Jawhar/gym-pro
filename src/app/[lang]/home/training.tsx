@@ -7,6 +7,7 @@ import { collection, doc, getDocs, onSnapshot, query, serverTimestamp, setDoc, w
 import { firebase } from "@/lib/firebase";
 import type { Dictionary } from "../dictionaries";
 import { SET_TYPE_EDGE, addDays, formatDay, mondayOf, type DayLog, type Program } from "../program/program";
+import { Brackets } from "../brackets";
 import { BarbellProgress } from "./barbell-progress";
 
 type Week = Program & { id: string };
@@ -73,8 +74,8 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
   }, [previous]);
   const lastTime = lastTimeData && lastTimeData.weekId === previous?.id ? lastTimeData.byExercise : {};
 
-  if (!weeks) return <p className="text-steel">{dict.home.loading}</p>;
-  if (!week) return <p className="rounded-xl border-2 border-dashed border-graphite/15 p-6 text-steel">{t.noProgram.replace("{coach}", coachName)}</p>;
+  if (!weeks) return <p className="text-muted">{dict.home.loading}</p>;
+  if (!week) return <p className="rounded-xl border-2 border-dashed border-fg/15 p-6 text-muted">{t.noProgram.replace("{coach}", coachName)}</p>;
 
   const todayOffset = Math.round((Date.parse(mondayOf(new Date())) - Date.parse(week.weekStart)) / 86400000) + ((new Date().getDay() + 6) % 7);
   const di = dayIndex ?? (todayOffset >= 0 && todayOffset <= 6 ? todayOffset : 0);
@@ -138,9 +139,9 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
               role="tab"
               aria-selected={i === di}
               onClick={() => setDayIndex(i)}
-              className={`flex min-w-14 flex-col items-center rounded-lg border px-2 py-2 text-sm focus-visible:outline-2 focus-visible:outline-plate-blue ${
-                i === di ? "border-plate-blue bg-plate-blue text-white" : "border-graphite/10 bg-white"
-              } ${d.exercises.length === 0 && i !== di ? "text-steel" : ""}`}
+              className={`flex min-w-14 flex-col items-center rounded-lg border px-2 py-2 text-sm focus-visible:outline-2 focus-visible:outline-brand ${
+                i === di ? "glow border-brand bg-brand text-white" : "border-fg/10 bg-panel"
+              } ${d.exercises.length === 0 && i !== di ? "text-muted" : ""}`}
             >
               <span className="font-semibold">{formatDay(date, lang, { weekday: "short" })}</span>
               <span>{formatDay(date, lang, { day: "numeric" })}</span>
@@ -151,18 +152,20 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
       </div>
 
       {day.exercises.length === 0 ? (
-        <div className="rounded-xl border-2 border-dashed border-graphite/15 p-6">
+        <div className="rounded-xl border-2 border-dashed border-fg/15 p-6">
           <p className="font-semibold">{day.name || t.rest}</p>
-          <p className="text-steel">{t.restHint}</p>
+          <p className="text-muted">{t.restHint}</p>
         </div>
       ) : (
         <>
-          <div className="flex flex-col gap-1 surface px-4 pt-3 pb-1">
+          <div className="surface relative flex flex-col gap-1 px-5 pt-5 pb-2">
+            <Brackets />
+            <p className="eyebrow">{di === todayOffset ? t.today : formatDay(addDays(week.weekStart, di), lang, { weekday: "long" })}</p>
             <div className="flex items-baseline justify-between gap-3">
               <h3 dir="auto" className="title text-xl">
                 {day.name || t.session}
               </h3>
-              <p className={`text-sm font-medium ${doneCount === setKeys.length ? "text-plate-green" : "text-steel"}`}>
+              <p className={`text-sm font-medium ${doneCount === setKeys.length ? "text-plate-green" : "text-muted"}`}>
                 {doneCount === setKeys.length ? `✓ ${t.completed}` : t.progress.replace("{done}", String(doneCount)).replace("{total}", String(setKeys.length))}
               </p>
             </div>
@@ -182,14 +185,14 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
                   {ex.image ? (
                     <Image src={ex.image} alt="" width={56} height={56} unoptimized className="size-14 shrink-0 rounded-md object-cover" />
                   ) : (
-                    <span className="size-14 shrink-0 rounded-md bg-graphite/5" />
+                    <span className="size-14 shrink-0 rounded-md bg-fg/5" />
                   )}
                   <div className="min-w-0">
                     <p dir="auto" className="font-semibold">
                       {ex.name}
                     </p>
                     {ex.notes && (
-                      <p dir="auto" className="text-sm text-steel">
+                      <p dir="auto" className="text-sm text-muted">
                         {ex.notes}
                       </p>
                     )}
@@ -203,14 +206,14 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
                     return (
                       <li
                         key={s.key}
-                        className={`flex flex-col gap-1 rounded-e-md border-s-4 p-2 ${SET_TYPE_EDGE[s.type]} ${log?.done ? "bg-plate-green/10" : "bg-graphite/[0.03]"}`}
+                        className={`flex flex-col gap-1 rounded-e-md border-s-4 p-2 ${SET_TYPE_EDGE[s.type]} ${log?.done ? "bg-plate-green/10" : "bg-fg/[0.03]"}`}
                       >
                         <div className="flex items-center gap-2">
-                          <span className="figure w-6 shrink-0 text-sm text-steel">{si + 1}</span>
+                          <span className="figure w-6 shrink-0 text-sm text-muted">{si + 1}</span>
                           <span className="flex min-w-0 flex-1 flex-col">
                             <span className="figure">{t.reps.replace("{reps}", s.reps)}</span>
                             {(s.type !== "normal" || s.weightKg !== null) && (
-                              <span className="text-xs text-steel">
+                              <span className="text-xs text-muted">
                                 {[s.type !== "normal" && dict.program.setTypes[s.type], s.weightKg !== null && `~${kg(s.weightKg)}`]
                                   .filter(Boolean)
                                   .join(" · ")}
@@ -236,14 +239,14 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
                             aria-pressed={!!log?.done}
                             aria-label={`${t.markDone} ${si + 1}`}
                             onClick={() => updateSet(s.key, { done: !log?.done }, true)}
-                            className={`size-10 shrink-0 rounded-md border-2 font-bold focus-visible:outline-2 focus-visible:outline-plate-blue ${
-                              log?.done ? "border-plate-green bg-plate-green text-white" : "border-graphite/20 bg-white text-steel"
+                            className={`size-10 shrink-0 rounded-md border-2 font-bold focus-visible:outline-2 focus-visible:outline-brand ${
+                              log?.done ? "border-plate-green bg-plate-green text-night shadow-[0_0_14px_rgb(74_222_128/0.6)]" : "border-fg/20 bg-panel text-muted"
                             }`}
                           >
                             ✓
                           </button>
                         </div>
-                        {last != null && <p className="ps-8 text-xs text-steel">{t.lastTime.replace("{kg}", String(last))}</p>}
+                        {last != null && <p className="ps-8 text-xs text-muted">{t.lastTime.replace("{kg}", String(last))}</p>}
                       </li>
                     );
                   })}

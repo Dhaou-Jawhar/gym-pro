@@ -48,9 +48,9 @@ export function StudentDetail({ dict }: { dict: Dictionary }) {
       .catch(() => setMetric(null)); // no longer this coach's student
   }, [studentId, bodyMetricId]);
 
-  if (rel === undefined) return <p className="pt-6 text-steel">{dict.home.loading}</p>;
+  if (rel === undefined) return <p className="pt-6 text-muted">{dict.home.loading}</p>;
   const isMine = auth.status === "signedIn" && rel?.coachId === auth.user.uid;
-  if (!rel || !isMine || (rel.status !== "pending" && rel.status !== "active")) return <p className="pt-6 text-steel">{t.notFound}</p>;
+  if (!rel || !isMine || (rel.status !== "pending" && rel.status !== "active")) return <p className="pt-6 text-muted">{t.notFound}</p>;
 
   const date = (ts: Timestamp) => new Intl.DateTimeFormat(lang === "ar" ? "ar-TN" : "fr-TN", { dateStyle: "long" }).format(ts.toDate());
 
@@ -91,7 +91,7 @@ export function StudentDetail({ dict }: { dict: Dictionary }) {
         <Avatar name={rel.studentName} photo={rel.studentPhotoURL} size={72} />
         <div>
           <h1 className="text-3xl title">{rel.studentName}</h1>
-          {rel.status === "pending" && <p className="text-steel">{t.requestedOn.replace("{date}", date(rel.requestedAt))}</p>}
+          {rel.status === "pending" && <p className="text-muted">{t.requestedOn.replace("{date}", date(rel.requestedAt))}</p>}
         </div>
       </div>
 
@@ -174,7 +174,7 @@ export function StudentDetail({ dict }: { dict: Dictionary }) {
           </dl>
           {metric.printout && (
             <a href={metric.printout} target="_blank" rel="noopener noreferrer" className="self-start">
-              <Image src={metric.printout} alt={t.printout} width={240} height={320} unoptimized className="h-auto w-48 rounded-md border border-graphite/10" />
+              <Image src={metric.printout} alt={t.printout} width={240} height={320} unoptimized className="h-auto w-48 rounded-md border border-fg/10" />
             </a>
           )}
         </section>
@@ -192,7 +192,7 @@ export function StudentDetail({ dict }: { dict: Dictionary }) {
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <>
-      <dt className="text-steel">{label}</dt>
+      <dt className="text-muted">{label}</dt>
       <dd dir="auto" className="whitespace-pre-line">
         {children}
       </dd>

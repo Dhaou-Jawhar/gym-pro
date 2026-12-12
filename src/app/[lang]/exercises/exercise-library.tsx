@@ -77,26 +77,26 @@ export function ExerciseLibrary({ uid, dict, onPick }: { uid: string; dict: Dict
       </div>
 
       {!library ? (
-        <p className="text-steel">{dict.home.loading}</p>
+        <p className="text-muted">{dict.home.loading}</p>
       ) : results.length === 0 ? (
-        <p className="text-steel">{t.empty}</p>
+        <p className="text-muted">{t.empty}</p>
       ) : (
         <>
-          <p className="text-sm text-steel">{t.results.replace("{n}", String(results.length))}</p>
-          <ul className="flex flex-col divide-y divide-graphite/10 surface">
+          <p className="text-sm text-muted">{t.results.replace("{n}", String(results.length))}</p>
+          <ul className="flex flex-col divide-y divide-fg/10 surface">
             {results.slice(0, MAX_RESULTS).map((x) => {
               const body = (
                 <>
                   {x.image ? (
-                    <Image src={x.image} alt="" width={56} height={56} unoptimized loading="lazy" className="size-14 shrink-0 rounded-md bg-graphite/5 object-cover" />
+                    <Image src={x.image} alt="" width={56} height={56} unoptimized loading="lazy" className="size-14 shrink-0 rounded-md bg-fg/5 object-cover" />
                   ) : (
-                    <span className="size-14 shrink-0 rounded-md bg-graphite/5" />
+                    <span className="size-14 shrink-0 rounded-md bg-fg/5" />
                   )}
                   <span className="min-w-0 flex-1 text-start">
                     <span dir="auto" className="block font-medium">
                       {x.name}
                     </span>
-                    <span className="block text-sm text-steel">
+                    <span className="block text-sm text-muted">
                       {dict.muscles[x.muscle]}
                       {x.id.startsWith("custom:") ? ` · ${t.custom}` : ` · ${dict.equipment[x.equipment]}`}
                     </span>
@@ -106,7 +106,7 @@ export function ExerciseLibrary({ uid, dict, onPick }: { uid: string; dict: Dict
               return (
                 <li key={x.id} className="flex items-center gap-2 pe-3">
                   {onPick ? (
-                    <button type="button" onClick={() => onPick(x)} className="flex flex-1 items-center gap-3 p-2 hover:bg-graphite/5 focus-visible:outline-2 focus-visible:outline-plate-blue">
+                    <button type="button" onClick={() => onPick(x)} className="flex flex-1 items-center gap-3 p-2 hover:bg-fg/5 focus-visible:outline-2 focus-visible:outline-brand">
                       {body}
                     </button>
                   ) : (
@@ -126,7 +126,7 @@ export function ExerciseLibrary({ uid, dict, onPick }: { uid: string; dict: Dict
               );
             })}
           </ul>
-          {results.length > MAX_RESULTS && <p className="text-sm text-steel">{t.more}</p>}
+          {results.length > MAX_RESULTS && <p className="text-sm text-muted">{t.more}</p>}
         </>
       )}
     </div>

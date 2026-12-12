@@ -24,8 +24,8 @@ export function CoachProfile({ dict }: { dict: Dictionary }) {
       .catch(() => setCoach(null));
   }, [uid]);
 
-  if (coach === undefined) return <p className="pt-6 text-steel">{dict.home.loading}</p>;
-  if (coach === null) return <p className="pt-6 text-steel">{t.notFound}</p>;
+  if (coach === undefined) return <p className="pt-6 text-muted">{dict.home.loading}</p>;
+  if (coach === null) return <p className="pt-6 text-muted">{t.notFound}</p>;
 
   return (
     <article className="flex flex-col gap-6 pt-6">
@@ -37,7 +37,7 @@ export function CoachProfile({ dict }: { dict: Dictionary }) {
         <Image src={coach.photo} alt="" width={112} height={112} unoptimized className="size-28 rounded-full object-cover" />
         <div>
           <h1 className="text-3xl title">{coach.displayName}</h1>
-          <p className="mt-1 text-plate-blue">
+          <p className="mt-1 text-brand">
             <span className="figure text-2xl">{coach.priceTND}</span> {dict.directory.perMonth}
           </p>
         </div>
@@ -45,7 +45,7 @@ export function CoachProfile({ dict }: { dict: Dictionary }) {
 
       <ul className="flex flex-wrap gap-2">
         {coach.specialties.map((s) => (
-          <li key={s} className="rounded-full bg-plate-blue/10 px-3 py-1 text-sm font-medium text-plate-blue">
+          <li key={s} className="rounded-full bg-brand/10 px-3 py-1 text-sm font-medium text-brand">
             {dict.specialties[s]}
           </li>
         ))}
@@ -66,7 +66,7 @@ export function CoachProfile({ dict }: { dict: Dictionary }) {
           target="_blank"
           rel="noopener noreferrer"
           dir="ltr"
-          className="self-start truncate font-medium text-plate-blue underline underline-offset-4"
+          className="self-start truncate font-medium text-brand underline underline-offset-4"
         >
           {coach.socialLink}
         </a>
@@ -99,7 +99,7 @@ function JoinAction({ dict, lang, coachId }: { dict: Dictionary; lang: string; c
   }
   if (!isStudent || current === undefined) return null;
   if (isOpen(current?.data)) {
-    return <p className="rounded-xl bg-graphite/5 px-4 py-3 text-steel">{current!.data.status === "pending" ? t.hasRequest : t.hasCoach}</p>;
+    return <p className="rounded-xl bg-fg/5 px-4 py-3 text-muted">{current!.data.status === "pending" ? t.hasRequest : t.hasCoach}</p>;
   }
   return (
     <Link href={`/${lang}/coach/${coachId}/join`} className="btn-primary">

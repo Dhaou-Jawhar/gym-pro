@@ -5,7 +5,9 @@
     "home": "Accueil",
     "exercises": "Exercices",
     "coaches": "Coachs",
-    "offline": "Pas de connexion. Tes modifications seront enregistrées au retour du réseau, garde l'app ouverte."
+    "offline": "Pas de connexion. Tes modifications seront enregistrées au retour du réseau, garde l'app ouverte.",
+    "profile": "Profil",
+    "logout": "Se déconnecter"
   },
   "landing": {
     "title": "Ton coach. Ton programme. Chaque semaine.",
@@ -62,7 +64,8 @@
     "title": "Trouver un coach",
     "empty": "Aucun coach disponible pour le moment. Reviens bientôt.",
     "error": "Impossible de charger les coachs. Vérifie ta connexion et réessaie.",
-    "perMonth": "TND / mois"
+    "perMonth": "TND / mois",
+    "countLabel": "{n} coachs disponibles"
   },
   "coachPage": {
     "back": "Tous les coachs",
@@ -204,6 +207,7 @@
     "rest": "Jour de repos",
     "restHint": "Récupère bien, c'est aussi ça progresser.",
     "session": "Séance du jour",
+    "today": "Aujourd'hui",
     "progress": "{done}/{total} séries",
     "completed": "Séance terminée",
     "reps": "{reps} reps",
@@ -305,7 +309,8 @@
     "paymentOk": "À jour",
     "paymentDue": "Paiement en retard",
     "studentsTitle": "Mes élèves",
-    "studentsEmpty": "Aucun élève pour l'instant. Les demandes d'inscription apparaîtront ici."
+    "studentsEmpty": "Aucun élève pour l'instant. Les demandes d'inscription apparaîtront ici.",
+    "countsLabel": "{students} élèves · {requests} demandes"
   },
   "specialties": {
     "bodybuilding": "Musculation",
@@ -336,8 +341,13 @@
     "actionError": "L'action a échoué. Réessaie."
   },
   "settings": {
-    "title": "Paramètres",
-    "account": "Compte",
-    "signOut": "Se déconnecter"
+    "title": "Mon profil",
+    "signOut": "Se déconnecter",
+    "publicProfile": "Voir mon profil public",
+    "roles": {
+      "coach": "Coach",
+      "student": "Élève",
+      "admin": "Admin"
+    }
   }
 }

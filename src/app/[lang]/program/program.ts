@@ -7,13 +7,14 @@ export const SET_TYPE_EDGE: Record<(typeof SET_TYPES)[number], string> = {
   normal: "border-plate-blue",
   warmup: "border-plate-yellow",
   drop: "border-plate-red",
-  failure: "border-graphite",
+  failure: "border-fg",
 };
+// Plates glow in their own colour on the dark theme.
 export const SET_TYPE_PLATE: Record<(typeof SET_TYPES)[number], string> = {
-  normal: "h-10 bg-plate-blue",
-  warmup: "h-6 bg-plate-yellow",
-  drop: "h-8 bg-plate-red",
-  failure: "h-10 bg-graphite",
+  normal: "h-10 bg-plate-blue shadow-[0_0_12px_rgb(59_130_246/0.7)]",
+  warmup: "h-6 bg-plate-yellow shadow-[0_0_12px_rgb(250_204_21/0.6)]",
+  drop: "h-8 bg-plate-red shadow-[0_0_12px_rgb(244_63_94/0.7)]",
+  failure: "h-10 bg-fg shadow-[0_0_12px_rgb(232_236_244/0.5)]",
 };
 export const REPS_PATTERN = "\\d{1,3}(-\\d{1,3})?"; // "10" or "8-12"
 

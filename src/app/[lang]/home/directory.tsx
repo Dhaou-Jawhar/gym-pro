@@ -27,32 +27,35 @@ export function Directory({ dict }: { dict: Dictionary }) {
 
   return (
     <>
-      <h1 className="text-3xl title">{t.title}</h1>
+      <div>
+        {coaches && coaches.length > 0 && <p className="eyebrow">{t.countLabel.replace("{n}", String(coaches.length))}</p>}
+        <h1 className="title text-3xl">{t.title}</h1>
+      </div>
       {failed ? (
         <p role="alert" className="rounded-md bg-plate-red/10 px-3 py-2 text-plate-red">
           {t.error}
         </p>
       ) : !coaches ? (
-        <p className="text-steel">{dict.home.loading}</p>
+        <p className="text-muted">{dict.home.loading}</p>
       ) : coaches.length === 0 ? (
-        <p className="rounded-xl border-2 border-dashed border-graphite/15 p-6 text-steel">{t.empty}</p>
+        <p className="rounded-xl border-2 border-dashed border-fg/15 p-6 text-muted">{t.empty}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {coaches.map((c) => (
             <li key={c.id}>
               <Link
                 href={`/${lang}/coach/${c.id}`}
-                className="flex gap-4 surface p-4 ring-1 ring-graphite/10 hover:ring-plate-blue/40 focus-visible:outline-2 focus-visible:outline-plate-blue"
+                className="flex gap-4 surface p-4 ring-1 ring-fg/10 hover:ring-brand/40 focus-visible:outline-2 focus-visible:outline-brand"
               >
                 <Image src={c.photo} alt="" width={72} height={72} unoptimized className="size-18 shrink-0 rounded-full object-cover" />
                 <div className="flex min-w-0 flex-col gap-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <p className="text-lg font-semibold">{c.displayName}</p>
-                    <p className="text-sm text-plate-blue">
+                    <p className="text-sm text-brand">
                       <span className="figure text-base">{c.priceTND}</span> {t.perMonth}
                     </p>
                   </div>
-                  <p className="text-sm text-steel">{c.specialties.map((s) => dict.specialties[s]).join(" · ")}</p>
+                  <p className="text-sm text-muted">{c.specialties.map((s) => dict.specialties[s]).join(" · ")}</p>
                   <p dir="auto" className="line-clamp-2 text-sm">
                     {c.bio}
                   </p>

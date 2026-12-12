@@ -14,6 +14,7 @@ import {
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { firebase } from "@/lib/firebase";
 import { USERNAME_PATTERN } from "@/lib/username";
+import { Brackets } from "./brackets";
 import type { Dictionary } from "./dictionaries";
 
 type Mode = "signin" | "signup" | "reset";
@@ -119,7 +120,7 @@ export function AuthForm({ initialMode, t }: { initialMode: "signin" | "signup";
       <section className="flex flex-col gap-6 pt-6">
         <div>
           <h1 className="text-3xl title">{t.resetTitle}</h1>
-          <p className="mt-2 text-steel">{t.resetHint}</p>
+          <p className="mt-2 text-muted">{t.resetHint}</p>
         </div>
         {resetSent ? (
           <p role="status" className="rounded-md bg-plate-green/10 px-3 py-2">
@@ -145,10 +146,11 @@ export function AuthForm({ initialMode, t }: { initialMode: "signin" | "signup";
   }
 
   return (
-    <section className="flex flex-col gap-6 pt-6">
+    <section className="surface relative mt-2 flex flex-col gap-6 p-6 pt-8">
+      <Brackets />
       <h1 className="sr-only">{mode === "signin" ? t.loginTitle : t.signupTitle}</h1>
 
-      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-lg bg-graphite/5 p-1">
+      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-lg bg-black/40 p-1">
         {(["signin", "signup"] as const).map((m) => (
           <button
             key={m}
@@ -156,8 +158,8 @@ export function AuthForm({ initialMode, t }: { initialMode: "signin" | "signup";
             role="tab"
             aria-selected={mode === m}
             onClick={() => switchMode(m)}
-            className={`rounded-md py-2.5 font-semibold focus-visible:outline-2 focus-visible:outline-plate-blue ${
-              mode === m ? "bg-white shadow-sm" : "text-steel hover:text-graphite"
+            className={`rounded-md py-2.5 font-semibold focus-visible:outline-2 focus-visible:outline-brand ${
+              mode === m ? "bg-brand/15 text-brand-light ring-1 ring-brand/40" : "text-muted hover:text-fg"
             }`}
           >
             {m === "signin" ? t.loginTitle : t.signupTitle}
@@ -177,7 +179,7 @@ export function AuthForm({ initialMode, t }: { initialMode: "signin" | "signup";
             <label className="flex flex-col gap-1.5 font-medium">
               {t.username}
               <input name="username" required autoComplete="username" dir="ltr" className="field" />
-              <span className="text-sm font-normal text-steel">{t.usernameHint}</span>
+              <span className="text-sm font-normal text-muted">{t.usernameHint}</span>
             </label>
             <label className="flex flex-col gap-1.5 font-medium">
               {t.email}
@@ -196,7 +198,7 @@ export function AuthForm({ initialMode, t }: { initialMode: "signin" | "signup";
             dir="ltr"
             className="field"
           />
-          {mode === "signup" && <span className="text-sm font-normal text-steel">{t.passwordHint}</span>}
+          {mode === "signup" && <span className="text-sm font-normal text-muted">{t.passwordHint}</span>}
         </label>
         {mode === "signin" && (
           <button type="button" onClick={() => switchMode("reset")} className={`${link} text-sm`}>
@@ -211,10 +213,10 @@ export function AuthForm({ initialMode, t }: { initialMode: "signin" | "signup";
         </button>
       </form>
 
-      <div className="flex items-center gap-3 text-sm text-steel">
-        <span className="h-px flex-1 bg-graphite/15" />
+      <div className="flex items-center gap-3 text-sm text-muted">
+        <span className="h-px flex-1 bg-fg/15" />
         {t.or}
-        <span className="h-px flex-1 bg-graphite/15" />
+        <span className="h-px flex-1 bg-fg/15" />
       </div>
 
       <button type="button" onClick={google} disabled={busy} className="btn-secondary">

@@ -10,7 +10,7 @@ export function Avatar({ name, photo, size }: { name: string; photo: string | nu
     <span
       aria-hidden
       style={{ ...style, fontSize: size / 2.5 }}
-      className="flex shrink-0 items-center justify-center rounded-full bg-plate-blue/15 font-bold text-plate-blue uppercase"
+      className="flex shrink-0 items-center justify-center rounded-full bg-brand/15 font-bold text-brand uppercase"
     >
       {name.trim().charAt(0) || "?"}
     </span>

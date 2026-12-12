@@ -66,14 +66,14 @@ export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSub
     <section className="flex flex-col gap-6">
       <div>
         <h1 className="text-3xl title">{t.formTitle}</h1>
-        <p className="mt-2 text-steel">{isApproved ? t.editHint : t.formHint}</p>
+        <p className="mt-2 text-muted">{isApproved ? t.editHint : t.formHint}</p>
       </div>
 
       {coach?.status === "rejected" && (
         <div role="alert" className="rounded-md bg-plate-red/10 px-4 py-3">
           <p className="font-semibold text-plate-red">{t.rejected}</p>
           <p className="mt-1">{coach.rejectionReason}</p>
-          <p className="mt-2 text-sm text-steel">{t.rejectedHint}</p>
+          <p className="mt-2 text-sm text-muted">{t.rejectedHint}</p>
         </div>
       )}
 
@@ -82,9 +82,9 @@ export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSub
           {photo ? (
             <Image src={photo} alt="" width={80} height={80} unoptimized className="size-20 rounded-full object-cover" />
           ) : (
-            <span className="size-20 rounded-full bg-graphite/10" />
+            <span className="size-20 rounded-full bg-fg/10" />
           )}
-          <label className="btn-secondary cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-plate-blue">
+          <label className="btn-secondary cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-brand">
             {photo ? t.photoChange : t.photo}
             <input
               type="file"
@@ -115,7 +115,7 @@ export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSub
             defaultValue={coach?.bio}
             className="field"
           />
-          <span className="text-sm font-normal text-steel">{t.bioHint}</span>
+          <span className="text-sm font-normal text-muted">{t.bioHint}</span>
         </label>
 
         <fieldset className="flex flex-col gap-2">
@@ -124,7 +124,7 @@ export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSub
             {SPECIALTIES.map((s) => (
               <label
                 key={s}
-                className="cursor-pointer rounded-full border border-graphite/20 bg-white px-4 py-2 has-checked:border-plate-blue has-checked:bg-plate-blue has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-plate-blue"
+                className="cursor-pointer rounded-full border border-fg/20 bg-panel px-4 py-2 has-checked:border-brand has-checked:bg-brand has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-brand"
               >
                 <input type="checkbox" name="specialties" value={s} defaultChecked={coach?.specialties.includes(s)} className="sr-only" />
                 {dict.specialties[s]}
@@ -136,13 +136,13 @@ export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSub
         <label className="flex flex-col gap-1.5 font-medium">
           {t.price}
           <input name="priceTND" type="number" required min={1} max={10000} step={1} defaultValue={coach?.priceTND} dir="ltr" className="field" />
-          {isApproved && <span className="text-sm font-normal text-steel">{t.priceReviewHint}</span>}
+          {isApproved && <span className="text-sm font-normal text-muted">{t.priceReviewHint}</span>}
         </label>
 
         <label className="flex flex-col gap-1.5 font-medium">
           {t.phone}
           <input name="phone" type="tel" required pattern="[0-9+ ]{8,20}" autoComplete="tel" defaultValue={details?.phone} dir="ltr" className="field" />
-          <span className="text-sm font-normal text-steel">{t.phoneHint}</span>
+          <span className="text-sm font-normal text-muted">{t.phoneHint}</span>
         </label>
 
         <label className="flex flex-col gap-1.5 font-medium">
@@ -153,7 +153,7 @@ export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSub
         <label className="flex flex-col gap-1.5 font-medium">
           {t.certificate}
           <input name="certificateLink" type="url" maxLength={300} defaultValue={details?.certificateLink} dir="ltr" className="field" />
-          <span className="text-sm font-normal text-steel">{t.certificateHint}</span>
+          <span className="text-sm font-normal text-muted">{t.certificateHint}</span>
         </label>
 
         {error && (

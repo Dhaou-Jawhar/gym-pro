@@ -76,7 +76,7 @@ export function StudentPrograms({ relId, studentId, coachId, dict }: { relId: st
     );
   }
 
-  if (!weeks) return <p className="text-steel">{dict.home.loading}</p>;
+  if (!weeks) return <p className="text-muted">{dict.home.loading}</p>;
 
   return (
     <section className="flex flex-col gap-3">
@@ -100,9 +100,9 @@ export function StudentPrograms({ relId, studentId, coachId, dict }: { relId: st
 
       {copying &&
         (!others ? (
-          <p className="text-steel">{dict.home.loading}</p>
+          <p className="text-muted">{dict.home.loading}</p>
         ) : others.length === 0 ? (
-          <p className="text-steel">{t.nothingToCopy}</p>
+          <p className="text-muted">{t.nothingToCopy}</p>
         ) : (
           <form
             onSubmit={(e) => {
@@ -135,19 +135,19 @@ export function StudentPrograms({ relId, studentId, coachId, dict }: { relId: st
       )}
 
       {weeks.length === 0 ? (
-        <p className="text-steel">{t.empty}</p>
+        <p className="text-muted">{t.empty}</p>
       ) : (
         <ul className="list overflow-hidden">
           {weeks.map((w) => (
             <li key={w.id}>
               <Link
                 href={`/${lang}/program/${w.id}`}
-                className="flex items-center justify-between gap-3 p-3 hover:bg-graphite/5 focus-visible:outline-2 focus-visible:outline-plate-blue"
+                className="flex items-center justify-between gap-3 p-3 hover:bg-fg/5 focus-visible:outline-2 focus-visible:outline-brand"
               >
                 <span className="font-medium">{weekLabel(w.weekStart)}</span>
                 <span
                   className={`chip ${
-                    w.status === "published" ? "bg-plate-green/15 text-plate-green" : "bg-graphite/10 text-steel"
+                    w.status === "published" ? "bg-plate-green/15 text-plate-green" : "bg-fg/10 text-muted"
                   }`}
                 >
                   {w.status === "published" ? t.published : t.draft}

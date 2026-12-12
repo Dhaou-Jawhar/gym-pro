@@ -14,7 +14,7 @@ export function StudentHome({ uid, dict }: { uid: string; dict: Dictionary }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
 
-  if (current === undefined) return <p className="text-steel">{dict.home.loading}</p>;
+  if (current === undefined) return <p className="text-muted">{dict.home.loading}</p>;
 
   const { id, data } = current ?? {};
 
@@ -40,7 +40,7 @@ export function StudentHome({ uid, dict }: { uid: string; dict: Dictionary }) {
     return (
       <section className="flex flex-col gap-4">
         <h1 className="text-3xl title">{t.pendingTitle}</h1>
-        <p className="text-steel">{t.pendingHint.replace("{coach}", data.coachName)}</p>
+        <p className="text-muted">{t.pendingHint.replace("{coach}", data.coachName)}</p>
         {alert}
         <button type="button" onClick={() => update({ status: "cancelled" })} disabled={busy} className="btn-secondary self-start">
           {t.cancel}
@@ -57,8 +57,8 @@ export function StudentHome({ uid, dict }: { uid: string; dict: Dictionary }) {
     };
     return (
       <section className="flex flex-col gap-6">
-        <p className="rounded-xl bg-plate-blue/5 px-4 py-3">
-          <span className="text-steel">{t.activeTitle} : </span>
+        <p className="rounded-xl bg-brand/5 px-4 py-3">
+          <span className="text-muted">{t.activeTitle} : </span>
           <span className="font-semibold">{data.coachName}</span>
         </p>
         <Training uid={uid} relId={id!} coachName={data.coachName} dict={dict} />
@@ -73,10 +73,10 @@ export function StudentHome({ uid, dict }: { uid: string; dict: Dictionary }) {
   return (
     <>
       {data?.status === "declined" && (
-        <div role="status" className="rounded-xl bg-graphite/5 px-4 py-3">
+        <div role="status" className="rounded-xl bg-fg/5 px-4 py-3">
           <p className="font-semibold">{t.declined.replace("{coach}", data.coachName)}</p>
           {data.declineReason && (
-            <p dir="auto" className="mt-1 text-steel">
+            <p dir="auto" className="mt-1 text-muted">
               {data.declineReason}
             </p>
           )}

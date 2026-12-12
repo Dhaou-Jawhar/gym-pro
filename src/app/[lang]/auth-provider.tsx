@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, use, useEffect, useState, type ReactNode } from "react";
-import { onAuthStateChanged, type User } from "firebase/auth";
+import { onAuthStateChanged, signOut, type User } from "firebase/auth";
 import { doc, onSnapshot } from "firebase/firestore";
 import { firebase } from "@/lib/firebase";
 
@@ -47,3 +47,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 }
 
 export const useAuth = () => use(AuthContext);
+
+// Full navigation, so protected pages don't first bounce to the login screen.
+export async function logOut(lang: string) {
+  await signOut(firebase().auth);
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a router push would race the page's redirect to /login
+  location.assign(`/${lang}`);
+}

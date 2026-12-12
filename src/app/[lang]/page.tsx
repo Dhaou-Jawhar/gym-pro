@@ -14,13 +14,13 @@ function Barbell() {
   const side = plates.map((p) => <span key={p} className={`w-3 rounded-sm sm:w-4 ${p}`} />);
   return (
     <div aria-hidden className="flex items-center justify-center gap-1 py-10">
-      <span className="h-2 w-6 rounded-s-full bg-graphite/70" />
+      <span className="h-2 w-6 rounded-s-full bg-fg/70" />
       {[...side].reverse()}
-      <span className="h-5 w-2 rounded-sm bg-graphite/70" />
-      <span className="h-2 flex-1 bg-graphite/70" />
-      <span className="h-5 w-2 rounded-sm bg-graphite/70" />
+      <span className="h-5 w-2 rounded-sm bg-fg/70" />
+      <span className="h-2 flex-1 bg-fg/70" />
+      <span className="h-5 w-2 rounded-sm bg-fg/70" />
       {side}
-      <span className="h-2 w-6 rounded-e-full bg-graphite/70" />
+      <span className="h-2 w-6 rounded-e-full bg-fg/70" />
     </div>
   );
 }
@@ -32,8 +32,8 @@ export default async function Landing() {
   return (
     <section className="flex flex-1 flex-col justify-center">
       <Barbell />
-      <h1 className="text-4xl title sm:text-5xl">{t.title}</h1>
-      <p className="mt-4 max-w-prose text-lg text-steel">{t.subtitle}</p>
+      <h1 className="title text-[2.15rem] sm:text-5xl">{t.title}</h1>
+      <p className="mt-4 max-w-prose text-lg text-muted">{t.subtitle}</p>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Link href={`/${locale}/signup`} className="btn-primary">
           {t.ctaStudent}
@@ -42,7 +42,7 @@ export default async function Landing() {
           {t.ctaCoach}
         </Link>
       </div>
-      <p className="mt-6 text-steel">
+      <p className="mt-6 text-muted">
         {t.haveAccount}{" "}
         <Link href={`/${locale}/login`} className="link">
           {t.login}

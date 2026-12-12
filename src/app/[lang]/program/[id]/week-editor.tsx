@@ -73,8 +73,8 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
     return () => removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  if (program === undefined) return <p className="pt-6 text-steel">{dict.home.loading}</p>;
-  if (program === null) return <p className="pt-6 text-steel">{t.notFound}</p>;
+  if (program === undefined) return <p className="pt-6 text-muted">{dict.home.loading}</p>;
+  if (program === null) return <p className="pt-6 text-muted">{t.notFound}</p>;
 
   // All edits go through here: copy, change, mark unsaved.
   function edit(change: (days: ProgramDay[]) => void) {
@@ -112,7 +112,7 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
 
   const day = days[dayIndex];
   const isDraft = program.status === "draft";
-  const iconButton = "rounded-md px-2 py-1 text-steel hover:bg-graphite/5 focus-visible:outline-2 focus-visible:outline-plate-blue disabled:opacity-30";
+  const iconButton = "rounded-md px-2 py-1 text-muted hover:bg-fg/5 focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-30";
 
   return (
     <>
@@ -128,10 +128,11 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
       </Link>
 
       <div>
+        <p className={`eyebrow ${isDraft ? "text-plate-yellow/90" : ""}`}>{isDraft ? t.draft : t.published}</p>
         <h1 className="text-2xl title">
           {t.weekOf.replace("{date}", formatDay(program.weekStart, lang, { day: "numeric", month: "long" }))}
         </h1>
-        <p className="mt-1 text-steel">{isDraft ? t.draftHint : t.publishedHint}</p>
+        <p className="mt-1 text-muted">{isDraft ? t.draftHint : t.publishedHint}</p>
         {!isDraft && (
           <p className="mt-1 font-medium">
             {t.completedDays
@@ -152,9 +153,9 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
               role="tab"
               aria-selected={i === dayIndex}
               onClick={() => setDayIndex(i)}
-              className={`flex min-w-14 flex-col items-center rounded-lg border px-2 py-2 text-sm focus-visible:outline-2 focus-visible:outline-plate-blue ${
-                i === dayIndex ? "border-plate-blue bg-plate-blue text-white" : "border-graphite/10 bg-white"
-              } ${d.exercises.length === 0 && i !== dayIndex ? "text-steel" : ""}`}
+              className={`flex min-w-14 flex-col items-center rounded-lg border px-2 py-2 text-sm focus-visible:outline-2 focus-visible:outline-brand ${
+                i === dayIndex ? "glow border-brand bg-brand text-white" : "border-fg/10 bg-panel"
+              } ${d.exercises.length === 0 && i !== dayIndex ? "text-muted" : ""}`}
             >
               <span className="font-semibold">{formatDay(date, lang, { weekday: "short" })}</span>
               <span>{formatDay(date, lang, { day: "numeric" })}</span>
@@ -176,7 +177,7 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
         />
       </label>
 
-      {day.exercises.length === 0 && <p className="rounded-xl border-2 border-dashed border-graphite/15 p-4 text-steel">{t.restHint}</p>}
+      {day.exercises.length === 0 && <p className="rounded-xl border-2 border-dashed border-fg/15 p-4 text-muted">{t.restHint}</p>}
 
       <ol className="flex flex-col gap-4">
         {day.exercises.map((ex, ei) => (
@@ -185,7 +186,7 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
               {ex.image ? (
                 <Image src={ex.image} alt="" width={48} height={48} unoptimized className="size-12 shrink-0 rounded-md object-cover" />
               ) : (
-                <span className="size-12 shrink-0 rounded-md bg-graphite/5" />
+                <span className="size-12 shrink-0 rounded-md bg-fg/5" />
               )}
               <p dir="auto" className="min-w-0 flex-1 font-semibold">
                 {ei + 1}. {ex.name}
@@ -229,10 +230,10 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
             />
 
             <div className="grid grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] items-center gap-1.5 text-sm">
-              <span className="truncate text-xs text-steel">{t.type}</span>
-              <span className="truncate text-xs text-steel">{t.reps}</span>
-              <span className="truncate text-xs text-steel">{t.kg}</span>
-              <span className="truncate text-xs text-steel">{t.restSec}</span>
+              <span className="truncate text-xs text-muted">{t.type}</span>
+              <span className="truncate text-xs text-muted">{t.reps}</span>
+              <span className="truncate text-xs text-muted">{t.kg}</span>
+              <span className="truncate text-xs text-muted">{t.restSec}</span>
               <span />
               {ex.sets.map((s, si) => {
                 const set = (change: (s: ProgramSet) => void) => edit((ds) => change(ds[dayIndex].exercises[ei].sets[si]));
@@ -338,7 +339,7 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
       )}
 
       {/* Save bar stays reachable on long days. */}
-      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-2 border-t border-graphite/10 bg-chalk px-4 py-3">
+      <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-2 border-t border-fg/10 bg-night px-4 py-3">
         <button type="submit" value="save" disabled={busy} className={isDraft ? "btn-secondary" : "btn-primary"}>
           {t.save}
         </button>
@@ -347,7 +348,7 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
             {t.publish}
           </button>
         )}
-        <span role="status" className="text-sm text-steel">
+        <span role="status" className="text-sm text-muted">
           {dirty ? t.unsaved : saved ? t.saved : ""}
         </span>
       </div>
@@ -361,7 +362,7 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
 
       {/* Outside the form, so Enter in the search box doesn't save the week. */}
       {picking && uid && (
-        <div role="dialog" aria-modal="true" aria-label={t.addExercise} className="fixed inset-0 z-50 overflow-y-auto bg-chalk">
+        <div role="dialog" aria-modal="true" aria-label={t.addExercise} className="fixed inset-0 z-50 overflow-y-auto bg-night">
           <div className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-4">
             <div className="flex items-center justify-between">
               <h2 className="text-xl font-bold">{t.addExercise}</h2>

@@ -1,29 +1,42 @@
 @import "tailwindcss";
 
 /*
- * "Loaded bar": competition plate colours on gym chalk, used for meaning, not decoration.
- *   blue   = action, normal sets
+ * "Gym at night": the night-stadium look of Footy-TN (dark navy, glass panels, emerald glow),
+ * with plate colours kept for meaning, rendered neon:
+ *   emerald (brand) = actions, active states
+ *   blue   = normal sets
  *   yellow = warm-up sets, pending, offline
  *   red    = drop sets, overdue, delete
  *   green  = done, paid
  */
 @theme {
-  --color-chalk: #f3f4f1;
-  --color-graphite: #1f2328;
-  --color-steel: #5b6470;
-  --color-plate-blue: #1d4ed8;
-  --color-plate-red: #d7263d;
-  --color-plate-yellow: #f2b705;
-  --color-plate-green: #2e9e5b;
+  --color-night: #05060f; /* page */
+  --color-panel: #0a0d1c; /* cards, inputs */
+  --color-fg: #e8ecf4; /* text */
+  --color-muted: #94a3b8;
+  --color-brand: #10b981;
+  --color-brand-light: #6ee7b7;
+  --color-plate-blue: #3b82f6;
+  --color-plate-red: #f43f5e;
+  --color-plate-yellow: #facc15;
+  --color-plate-green: #4ade80;
   --font-sans: var(--font-readex), system-ui, sans-serif;
 }
 
-body {
-  background: var(--color-chalk);
-  color: var(--color-graphite);
+html {
+  color-scheme: dark;
 }
 
-/* Screen titles and big numbers: Readex Pro at full width, like gym signage. Size set per use. */
+/* Floodlights from the top of the stadium. */
+body {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgb(16 185 129 / 0.12), transparent 70%),
+    radial-gradient(ellipse at top, #1a1f38 0%, var(--color-night) 60%) fixed;
+  background-color: var(--color-night);
+  color: var(--color-fg);
+}
+
+/* Screen titles and big numbers: Readex Pro wider, like gym signage. Size set per use. */
 @utility title {
   @apply leading-tight font-bold;
   font-variation-settings: "HEXP" 55;
@@ -33,30 +46,43 @@ body {
   @apply font-semibold tabular-nums;
   font-variation-settings: "HEXP" 60;
 }
+/* Small mono label carrying real information (a count, today's day), as in Footy-TN. */
+@utility eyebrow {
+  @apply font-mono text-[10px] tracking-[0.25em] text-brand-light/80 uppercase;
+}
 
-/* Radius follows size: 6px controls, 12px surfaces, round chips and avatars. */
+/* Glass panels: 16px radius surfaces, 6px controls, round chips and avatars. */
 @utility surface {
-  @apply rounded-xl bg-white;
+  @apply rounded-2xl border border-white/10 bg-panel/80 backdrop-blur-xl;
 }
 @utility list {
-  @apply surface flex flex-col divide-y divide-graphite/10;
+  @apply surface flex flex-col divide-y divide-white/10;
+}
+@utility glow {
+  @apply shadow-[0_0_24px_rgb(16_185_129/0.45)];
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plate-blue disabled:opacity-60;
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60;
 }
 @utility btn-primary {
-  @apply btn bg-plate-blue text-white hover:bg-plate-blue/90;
+  @apply btn glow bg-linear-to-r from-emerald-500 to-emerald-600 text-white hover:from-emerald-400 hover:to-emerald-500;
 }
 @utility btn-secondary {
-  @apply btn bg-white text-graphite ring-1 ring-graphite/15 ring-inset hover:bg-graphite/5;
+  @apply btn border border-white/15 bg-white/5 text-fg hover:bg-white/10;
 }
 @utility link {
-  @apply font-semibold text-plate-blue underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-plate-blue;
+  @apply font-semibold text-brand-light underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-brand;
 }
 @utility field {
-  @apply w-full rounded-md border border-graphite/20 bg-white px-3 py-2.5 focus-visible:border-plate-blue focus-visible:outline-2 focus-visible:outline-plate-blue/30;
+  @apply w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2.5 text-fg placeholder:text-muted/60 focus-visible:border-brand/60 focus-visible:outline-2 focus-visible:outline-brand/30;
 }
 @utility chip {
   @apply rounded-full px-2.5 py-0.5 text-sm font-medium;
+}
+
+/* Native select options otherwise render white-on-white in some browsers. */
+option {
+  background: var(--color-panel);
+  color: var(--color-fg);
 }

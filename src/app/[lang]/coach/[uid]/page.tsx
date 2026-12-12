@@ -6,7 +6,7 @@ export default async function CoachPage() {
   const dict = await getDictionary();
   // The uid is only known at request time, so the profile streams in behind a boundary.
   return (
-    <Suspense fallback={<p className="pt-6 text-steel">{dict.home.loading}</p>}>
+    <Suspense fallback={<p className="pt-6 text-muted">{dict.home.loading}</p>}>
       <CoachProfile dict={dict} />
     </Suspense>
   );

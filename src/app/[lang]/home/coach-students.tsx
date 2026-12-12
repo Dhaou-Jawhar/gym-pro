@@ -26,32 +26,37 @@ export function CoachStudents({ uid, dict }: { uid: string; dict: Dictionary }) 
     [uid],
   );
 
-  if (!rows) return <p className="text-steel">{dict.home.loading}</p>;
+  if (!rows) return <p className="text-muted">{dict.home.loading}</p>;
 
   const requests = rows.filter((r) => r.status === "pending");
   const students = rows.filter((r) => r.status === "active");
-  const card = "flex items-center gap-3 surface p-3 ring-1 ring-graphite/10 hover:ring-plate-blue/40 focus-visible:outline-2 focus-visible:outline-plate-blue";
+  const card = "flex items-center gap-3 surface p-3 ring-1 ring-fg/10 hover:ring-brand/40 focus-visible:outline-2 focus-visible:outline-brand";
 
   return (
     <>
-      <h1 className="title text-3xl">{t.studentsTitle}</h1>
+      <div>
+        <p className="eyebrow">
+          {t.countsLabel.replace("{students}", String(students.length)).replace("{requests}", String(requests.length))}
+        </p>
+        <h1 className="title text-3xl">{t.studentsTitle}</h1>
+      </div>
 
       {requests.length > 0 && (
         <div className="flex flex-col gap-2">
           <h2 className="flex items-center gap-2 font-semibold">
-            {t.requestsTitle} <span className="chip bg-plate-yellow text-graphite">{requests.length}</span>
+            {t.requestsTitle} <span className="chip bg-plate-yellow text-night">{requests.length}</span>
           </h2>
           {/* Pending = plate yellow, same meaning everywhere in the app. */}
           <ul className="list overflow-hidden border-s-4 border-plate-yellow">
             {requests.map((r) => (
               <li key={r.id}>
-                <Link href={`/${lang}/student/${r.id}`} className="flex items-center gap-3 p-3 hover:bg-graphite/5 focus-visible:outline-2 focus-visible:outline-plate-blue">
+                <Link href={`/${lang}/student/${r.id}`} className="flex items-center gap-3 p-3 hover:bg-fg/5 focus-visible:outline-2 focus-visible:outline-brand">
                   <Avatar name={r.studentName} photo={r.studentPhotoURL} size={44} />
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold">{r.studentName}</p>
-                    <p className="text-sm text-steel">{dict.intake.goalOptions[r.intake.goal]}</p>
+                    <p className="text-sm text-muted">{dict.intake.goalOptions[r.intake.goal]}</p>
                   </div>
-                  <span aria-hidden className="text-steel rtl:rotate-180">›</span>
+                  <span aria-hidden className="text-muted rtl:rotate-180">›</span>
                 </Link>
               </li>
             ))}
@@ -61,7 +66,7 @@ export function CoachStudents({ uid, dict }: { uid: string; dict: Dictionary }) 
 
       <div className="flex flex-col gap-3">
         {students.length === 0 ? (
-          <p className="rounded-xl border-2 border-dashed border-graphite/15 p-6 text-steel">{t.studentsEmpty}</p>
+          <p className="rounded-xl border-2 border-dashed border-fg/15 p-6 text-muted">{t.studentsEmpty}</p>
         ) : (
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {students.map((r) => {

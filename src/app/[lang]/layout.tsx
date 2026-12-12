@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import Link from "next/link";
 import { Readex_Pro } from "next/font/google";
 import { lang } from "next/root-params";
 import "../globals.css";
 import { AuthProvider } from "./auth-provider";
-import { LangSwitch } from "./lang-switch";
+import { SiteHeader } from "./site-header";
 import { OfflineBanner } from "./offline-banner";
 import { TabBar } from "./tab-bar";
 import { getDictionary, locales } from "./dictionaries";
@@ -23,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1D4ED8",
+  themeColor: "#05060f",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
@@ -35,15 +34,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       <body className="flex min-h-full flex-col">
         <OfflineBanner message={dict.nav.offline} />
         <AuthProvider>
-          <header className="mx-auto flex w-full max-w-xl items-center justify-between px-4 py-4">
-            <Link href={`/${locale}`} className="title text-lg">
-              Gym Pro
-            </Link>
-            {/* Reads the URL, which on dynamic routes (coach/[uid]) is request-time data. */}
-            <Suspense>
-              <LangSwitch label={dict.nav.switchLang} />
-            </Suspense>
-          </header>
+          <SiteHeader locale={locale} t={dict.nav} />
           {/* Bottom padding leaves room for the tab bar. */}
           <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 pb-28">{children}</main>
           <Suspense>

@@ -37,8 +37,8 @@ export function IntakeForm({ dict }: { dict: Dictionary }) {
     else if (isOpen(current?.data)) router.replace(`/${lang}/home`);
   }, [auth, current, lang, router]);
 
-  if (!student || coach === undefined || current === undefined) return <p className="pt-6 text-steel">{dict.home.loading}</p>;
-  if (coach === null) return <p className="pt-6 text-steel">{dict.coachPage.notFound}</p>;
+  if (!student || coach === undefined || current === undefined) return <p className="pt-6 text-muted">{dict.home.loading}</p>;
+  if (coach === null) return <p className="pt-6 text-muted">{dict.coachPage.notFound}</p>;
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -105,7 +105,7 @@ export function IntakeForm({ dict }: { dict: Dictionary }) {
           <h1 className="text-2xl title">
             {t.title} {coach.displayName}
           </h1>
-          <p className="text-steel">{t.hint}</p>
+          <p className="text-muted">{t.hint}</p>
         </div>
       </div>
 
@@ -124,13 +124,13 @@ export function IntakeForm({ dict }: { dict: Dictionary }) {
             <NumberField name="bodyFatPct" label={t.bodyFat} min={1} max={80} step={0.1} />
           </div>
           <NumberField name="skeletalMuscleKg" label={t.muscle} min={1} max={150} step={0.1} />
-          <p className="text-sm text-steel">{t.bmiNote}</p>
+          <p className="text-sm text-muted">{t.bmiNote}</p>
           <div className="flex flex-col gap-2">
             <span className="font-medium">{t.printout}</span>
             {printout && (
-              <Image src={printout} alt="" width={240} height={320} unoptimized className="h-auto w-40 rounded-md border border-graphite/10" />
+              <Image src={printout} alt="" width={240} height={320} unoptimized className="h-auto w-40 rounded-md border border-fg/10" />
             )}
-            <label className="btn-secondary cursor-pointer self-start has-focus-visible:outline-2 has-focus-visible:outline-plate-blue">
+            <label className="btn-secondary cursor-pointer self-start has-focus-visible:outline-2 has-focus-visible:outline-brand">
               {printout ? t.printoutChange : t.printoutAdd}
               <input
                 type="file"
@@ -160,7 +160,7 @@ export function IntakeForm({ dict }: { dict: Dictionary }) {
           <label className="flex flex-col gap-1.5 font-medium">
             {t.injuries}
             <textarea name="injuries" required maxLength={500} rows={2} dir="auto" className="field" />
-            <span className="text-sm font-normal text-steel">{t.injuriesHint}</span>
+            <span className="text-sm font-normal text-muted">{t.injuriesHint}</span>
           </label>
         </Section>
 
@@ -206,7 +206,7 @@ function Choice({ name, label, options }: { name: string; label: string; options
         {options.map(([value, text]) => (
           <label
             key={value}
-            className="cursor-pointer rounded-full border border-graphite/20 bg-white px-4 py-2 has-checked:border-plate-blue has-checked:bg-plate-blue has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-plate-blue"
+            className="cursor-pointer rounded-full border border-fg/20 bg-panel px-4 py-2 has-checked:border-brand has-checked:bg-brand has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-brand"
           >
             <input type="radio" name={name} value={value} required className="sr-only" />
             {text}

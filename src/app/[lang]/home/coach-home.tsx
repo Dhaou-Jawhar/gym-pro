@@ -29,7 +29,7 @@ export function CoachHome({ uid, defaultName, dict }: { uid: string; defaultName
     };
   }, [uid]);
 
-  if (coach === undefined || details === undefined) return <p className="text-steel">{dict.home.loading}</p>;
+  if (coach === undefined || details === undefined) return <p className="text-muted">{dict.home.loading}</p>;
 
   if (!coach || coach.status === "rejected" || editing) {
     return (
@@ -49,7 +49,7 @@ export function CoachHome({ uid, defaultName, dict }: { uid: string; defaultName
     return (
       <section className="flex flex-col gap-4">
         <h1 className="text-3xl title">{t.pendingTitle}</h1>
-        <p className="text-steel">{t.pendingHint}</p>
+        <p className="text-muted">{t.pendingHint}</p>
         <button type="button" onClick={() => setEditing(true)} className="btn-secondary self-start">
           {t.edit}
         </button>
@@ -61,7 +61,7 @@ export function CoachHome({ uid, defaultName, dict }: { uid: string; defaultName
     return (
       <section className="flex flex-col gap-4">
         <h1 className="text-3xl title">{t.suspendedTitle}</h1>
-        <p className="text-steel">{t.suspendedHint}</p>
+        <p className="text-muted">{t.suspendedHint}</p>
       </section>
     );
   }
@@ -77,9 +77,9 @@ export function CoachHome({ uid, defaultName, dict }: { uid: string; defaultName
       <CoachStudents uid={uid} dict={dict} />
 
       {/* Secondary: sharing and editing the coach's own profile. */}
-      <div className="mt-4 flex flex-col gap-3 rounded-xl bg-plate-blue/5 p-4">
+      <div className="mt-4 flex flex-col gap-3 rounded-xl bg-brand/5 p-4">
         <h2 className="font-semibold">{t.inviteTitle}</h2>
-        <p className="text-sm text-steel">{t.inviteHint}</p>
+        <p className="text-sm text-muted">{t.inviteHint}</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <button type="button" onClick={copyInvite} className="btn-secondary">
             {copied ? t.inviteCopied : t.inviteCopy}

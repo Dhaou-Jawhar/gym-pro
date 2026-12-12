@@ -27,12 +27,12 @@ export function Home({ dict }: { dict: Dictionary }) {
     }
   }, [auth, lang, router]);
 
-  if (auth.status !== "signedIn" || !auth.profile) return <p className="pt-6 text-steel">{t.loading}</p>;
+  if (auth.status !== "signedIn" || !auth.profile) return <p className="pt-6 text-muted">{t.loading}</p>;
 
   const { role, displayName } = auth.profile;
   return (
     <section className="flex flex-col gap-6 pt-2">
-      <p className="text-steel">
+      <p className="text-muted">
         {t.hello} {displayName}
       </p>
       {role === "coach" ? (
