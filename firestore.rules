@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function validShape() {
+        return request.resource.data.keys().hasOnly(['role', 'displayName', 'photoURL', 'locale', 'createdAt']);
+      }
+
+      allow read: if isOwner();
+      // Admin is never self-assigned; it is set manually.
+      allow create: if isOwner() && validShape() && request.resource.data.role in ['coach', 'student'];
+      // Role is permanent once chosen.
+      allow update: if isOwner() && validShape() && request.resource.data.role == resource.data.role;
+    }
+
+    function role() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    match /coaches/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function isAdmin() {
+        return request.auth != null && role() == 'admin';
+      }
+      function optionalLink(v) {
+        return v is string && v.size() <= 300 && (v == '' || v.matches('https?://.+'));
+      }
+      // The coach only ever writes a full profile with status 'pending' (submit / resubmit).
+      function validSubmission() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['displayName', 'photo', 'bio', 'specialties', 'priceTND', 'phone',
+                                 'socialLink', 'certificateLink', 'status', 'submittedAt'])
+          && d.displayName is string && d.displayName.size() >= 2 && d.displayName.size() <= 60
+          && d.photo is string && d.photo.size() < 200000 && d.photo.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')
+          && d.bio is string && d.bio.size() >= 20 && d.bio.size() <= 1000
+          && d.specialties is list && d.specialties.size() >= 1
+          && d.specialties.hasOnly(['bodybuilding', 'weightLoss', 'strength', 'fitness', 'conditioning'])
+          && d.priceTND is number && d.priceTND > 0 && d.priceTND <= 10000
+          && d.phone is string && d.phone.size() >= 8 && d.phone.size() <= 20
+          && optionalLink(d.socialLink) && optionalLink(d.certificateLink)
+          && d.status == 'pending' && d.submittedAt == request.time;
+      }
+
+      allow read: if isOwner() || isAdmin() || resource.data.status == 'approved';
+      allow create: if isOwner() && role() == 'coach' && validSubmission();
+      // shortcut: approved coaches can't edit their profile yet; decide re-review rules when the directory ships.
+      allow update: if (isOwner() && resource.data.status in ['pending', 'rejected'] && validSubmission())
+        || (isAdmin()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'rejectionReason', 'reviewedAt'])
+            && request.resource.data.status in ['approved', 'rejected', 'suspended']);
+    }
+
+    // Holds only the uid (never the email). Single reads let sign-up check availability; no listing.
+    match /usernames/{name} {
+      allow get: if true;
+      allow create: if request.auth != null
+        && name.matches('^[a-z0-9_]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,161 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Image from "next/image";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { firebase } from "@/lib/firebase";
+import type { Dictionary } from "../dictionaries";
+import { SPECIALTIES, resizePhoto, type Coach } from "./coach";
+
+type Props = {
+  uid: string;
+  coach: Coach | null;
+  defaultName: string;
+  dict: Dictionary;
+  onSubmitted: () => void;
+};
+
+export function CoachProfileForm({ uid, coach, defaultName, dict, onSubmitted }: Props) {
+  const t = dict.coach;
+  const [photo, setPhoto] = useState(coach?.photo ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const value = (name: string) => String(form.get(name) ?? "").trim();
+    const specialties = form.getAll("specialties");
+    if (!photo) return setError(t.photoRequired);
+    if (specialties.length === 0) return setError(t.specialtiesRequired);
+
+    setError(null);
+    setBusy(true);
+    try {
+      // Full overwrite on purpose: resubmitting clears the previous rejection reason.
+      await setDoc(doc(firebase().db, "coaches", uid), {
+        displayName: value("displayName"),
+        photo,
+        bio: value("bio"),
+        specialties,
+        priceTND: Number(value("priceTND")),
+        phone: value("phone"),
+        socialLink: value("socialLink"),
+        certificateLink: value("certificateLink"),
+        status: "pending",
+        submittedAt: serverTimestamp(),
+      });
+      onSubmitted();
+    } catch (err) {
+      console.error(err);
+      setError(t.saveError);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="flex flex-col gap-6">
+      <div>
+        <h1 className="text-3xl font-bold tracking-tight">{t.formTitle}</h1>
+        <p className="mt-2 text-steel">{t.formHint}</p>
+      </div>
+
+      {coach?.status === "rejected" && (
+        <div role="alert" className="rounded-md bg-plate-red/10 px-4 py-3">
+          <p className="font-semibold text-plate-red">{t.rejected}</p>
+          <p className="mt-1">{coach.rejectionReason}</p>
+          <p className="mt-2 text-sm text-steel">{t.rejectedHint}</p>
+        </div>
+      )}
+
+      <form onSubmit={onSubmit} className="flex flex-col gap-5">
+        <div className="flex items-center gap-4">
+          {photo ? (
+            <Image src={photo} alt="" width={80} height={80} unoptimized className="size-20 rounded-full object-cover" />
+          ) : (
+            <span className="size-20 rounded-full bg-graphite/10" />
+          )}
+          <label className="btn-secondary cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-plate-blue">
+            {photo ? t.photoChange : t.photo}
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (file) setPhoto(await resizePhoto(file));
+              }}
+            />
+          </label>
+        </div>
+
+        <label className="flex flex-col gap-1.5 font-medium">
+          {t.name}
+          <input name="displayName" required minLength={2} maxLength={60} defaultValue={coach?.displayName ?? defaultName} className="field" />
+        </label>
+
+        <label className="flex flex-col gap-1.5 font-medium">
+          {t.bio}
+          <textarea
+            name="bio"
+            required
+            minLength={20}
+            maxLength={1000}
+            rows={5}
+            dir="auto"
+            defaultValue={coach?.bio}
+            className="field"
+          />
+          <span className="text-sm font-normal text-steel">{t.bioHint}</span>
+        </label>
+
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1.5 font-medium">{t.specialties}</legend>
+          <div className="flex flex-wrap gap-2">
+            {SPECIALTIES.map((s) => (
+              <label
+                key={s}
+                className="cursor-pointer rounded-full border border-graphite/20 bg-white px-4 py-2 has-checked:border-plate-blue has-checked:bg-plate-blue has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-plate-blue"
+              >
+                <input type="checkbox" name="specialties" value={s} defaultChecked={coach?.specialties.includes(s)} className="sr-only" />
+                {dict.specialties[s]}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <label className="flex flex-col gap-1.5 font-medium">
+          {t.price}
+          <input name="priceTND" type="number" required min={1} max={10000} step={1} defaultValue={coach?.priceTND} dir="ltr" className="field" />
+        </label>
+
+        <label className="flex flex-col gap-1.5 font-medium">
+          {t.phone}
+          <input name="phone" type="tel" required pattern="[0-9+ ]{8,20}" autoComplete="tel" defaultValue={coach?.phone} dir="ltr" className="field" />
+          <span className="text-sm font-normal text-steel">{t.phoneHint}</span>
+        </label>
+
+        <label className="flex flex-col gap-1.5 font-medium">
+          {t.social}
+          <input name="socialLink" type="url" maxLength={300} defaultValue={coach?.socialLink} dir="ltr" placeholder="https://instagram.com/…" className="field" />
+        </label>
+
+        <label className="flex flex-col gap-1.5 font-medium">
+          {t.certificate}
+          <input name="certificateLink" type="url" maxLength={300} defaultValue={coach?.certificateLink} dir="ltr" className="field" />
+          <span className="text-sm font-normal text-steel">{t.certificateHint}</span>
+        </label>
+
+        {error && (
+          <p role="alert" className="rounded-md bg-plate-red/10 px-3 py-2 text-plate-red">
+            {error}
+          </p>
+        )}
+
+        <button type="submit" disabled={busy} className="btn-primary">
+          {t.submit}
+        </button>
+      </form>
+    </section>
+  );
+}

@@ -1,0 +1,44 @@
+import type { Metadata, Viewport } from "next";
+import Link from "next/link";
+import { Readex_Pro } from "next/font/google";
+import { lang } from "next/root-params";
+import "../globals.css";
+import { AuthProvider } from "./auth-provider";
+import { LangSwitch } from "./lang-switch";
+import { getDictionary, locales } from "./dictionaries";
+
+const readex = Readex_Pro({ subsets: ["latin", "arabic"], variable: "--font-readex" });
+
+export async function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+export const metadata: Metadata = {
+  title: "Gym Pro",
+  description: "Coaching sportif : programmes hebdomadaires et suivi des charges.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1D4ED8",
+};
+
+export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
+  const locale = await lang();
+  const dict = await getDictionary();
+
+  return (
+    <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={`${readex.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <AuthProvider>
+          <header className="mx-auto flex w-full max-w-xl items-center justify-between px-4 py-4">
+            <Link href={`/${locale}`} className="text-lg font-bold tracking-tight">
+              Gym Pro
+            </Link>
+            <LangSwitch label={dict.nav.switchLang} />
+          </header>
+          <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 pb-12">{children}</main>
+        </AuthProvider>
+      </body>
+    </html>
+  );
+}

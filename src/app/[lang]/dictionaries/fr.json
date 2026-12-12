@@ -1,0 +1,121 @@
+{
+  "nav": {
+    "switchLang": "العربية",
+    "settings": "Paramètres"
+  },
+  "landing": {
+    "title": "Ton coach. Ton programme. Chaque semaine.",
+    "subtitle": "Ton coach prépare ton programme semaine par semaine. Tu notes tes charges à la salle, il suit tes progrès.",
+    "ctaStudent": "Trouver un coach",
+    "ctaCoach": "Je suis coach",
+    "haveAccount": "Déjà inscrit ?",
+    "login": "Se connecter"
+  },
+  "auth": {
+    "loginTitle": "Connexion",
+    "signupTitle": "Inscription",
+    "identifier": "Nom d'utilisateur ou e-mail",
+    "username": "Nom d'utilisateur",
+    "usernameHint": "3 à 20 caractères : lettres, chiffres ou _",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "passwordHint": "6 caractères minimum",
+    "forgot": "Mot de passe oublié ?",
+    "login": "Se connecter",
+    "signup": "Créer mon compte",
+    "google": "Continuer avec Google",
+    "or": "ou",
+    "resetTitle": "Mot de passe oublié",
+    "resetHint": "Entre l'e-mail de ton compte. Tu recevras un lien pour choisir un nouveau mot de passe.",
+    "resetSend": "Envoyer le lien",
+    "resetSent": "Si un compte existe avec cet e-mail, le lien vient d'être envoyé. Pense à vérifier tes spams.",
+    "back": "Retour à la connexion",
+    "errors": {
+      "invalid": "Identifiant ou mot de passe incorrect.",
+      "emailInUse": "Un compte existe déjà avec cet e-mail. Connecte-toi.",
+      "weakPassword": "Le mot de passe doit contenir au moins 6 caractères.",
+      "tooMany": "Trop de tentatives. Réessaie dans quelques minutes.",
+      "usernameInvalid": "Le nom d'utilisateur doit faire 3 à 20 caractères : lettres, chiffres ou _.",
+      "usernameTaken": "Ce nom d'utilisateur est déjà pris. Choisis-en un autre.",
+      "generic": "La connexion a échoué. Vérifie ta connexion internet et réessaie."
+    }
+  },
+  "role": {
+    "title": "Tu es…",
+    "subtitle": "Ce choix est définitif pour ce compte.",
+    "coach": "Coach",
+    "coachDesc": "Je crée des programmes pour mes élèves.",
+    "student": "Élève",
+    "studentDesc": "Je cherche un coach et je suis son programme.",
+    "continue": "Continuer",
+    "error": "Impossible d'enregistrer ton choix. Réessaie."
+  },
+  "home": {
+    "loading": "Chargement…",
+    "hello": "Salut",
+    "studentTitle": "Trouver un coach",
+    "studentEmpty": "La liste des coachs arrive bientôt."
+  },
+  "coach": {
+    "formTitle": "Ton profil de coach",
+    "formHint": "Notre équipe vérifie chaque profil avant qu'il soit visible par les élèves.",
+    "rejected": "Ton profil a été refusé",
+    "rejectedHint": "Corrige ton profil puis renvoie-le.",
+    "photo": "Ajouter une photo",
+    "photoChange": "Changer la photo",
+    "photoRequired": "Ajoute une photo de profil.",
+    "name": "Nom affiché",
+    "bio": "Présentation",
+    "bioHint": "Ton parcours, ta méthode, ce que tu proposes. 20 caractères minimum.",
+    "specialties": "Spécialités",
+    "specialtiesRequired": "Choisis au moins une spécialité.",
+    "price": "Prix mensuel (TND)",
+    "phone": "Téléphone",
+    "phoneHint": "Notre équipe peut t'appeler pour vérifier ton profil.",
+    "social": "Instagram ou autre réseau (facultatif)",
+    "certificate": "Lien vers ton diplôme ou certificat (facultatif)",
+    "certificateHint": "Google Drive, Dropbox… Un diplôme accélère la validation.",
+    "submit": "Envoyer pour validation",
+    "saveError": "Impossible d'envoyer ton profil. Vérifie les champs et réessaie.",
+    "pendingTitle": "Profil en cours de validation",
+    "pendingHint": "Notre équipe vérifie ton profil. Tu auras accès à toutes les fonctionnalités dès sa validation.",
+    "edit": "Modifier mon profil",
+    "suspendedTitle": "Compte suspendu",
+    "suspendedHint": "Ton compte coach est suspendu. Contacte le support pour en savoir plus.",
+    "studentsTitle": "Mes élèves",
+    "studentsEmpty": "Aucun élève pour l'instant. Les demandes d'inscription apparaîtront ici."
+  },
+  "specialties": {
+    "bodybuilding": "Musculation",
+    "weightLoss": "Perte de poids",
+    "strength": "Force",
+    "fitness": "Remise en forme",
+    "conditioning": "Préparation physique"
+  },
+  "admin": {
+    "title": "Validation des coachs",
+    "pending": "En attente",
+    "approved": "Validés",
+    "suspended": "Suspendus",
+    "rejected": "Refusés",
+    "pendingEmpty": "Aucune demande en attente.",
+    "price": "TND / mois",
+    "phone": "Téléphone",
+    "social": "Réseau",
+    "certificate": "Diplôme",
+    "none": "—",
+    "approve": "Valider",
+    "reject": "Refuser",
+    "rejectReason": "Motif du refus (le coach le verra)",
+    "confirmReject": "Confirmer le refus",
+    "cancel": "Annuler",
+    "suspend": "Suspendre",
+    "reactivate": "Réactiver",
+    "actionError": "L'action a échoué. Réessaie."
+  },
+  "settings": {
+    "title": "Paramètres",
+    "account": "Compte",
+    "signOut": "Se déconnecter"
+  }
+}
