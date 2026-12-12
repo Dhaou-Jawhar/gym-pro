@@ -32,9 +32,12 @@ export function Home({ dict }: { dict: Dictionary }) {
   const { role, displayName } = auth.profile;
   return (
     <section className="flex flex-col gap-6 pt-2">
-      <p className="text-muted">
-        {t.hello} {displayName}
-      </p>
+      {/* The coach dashboard has its own greeting. */}
+      {role !== "coach" && (
+        <p className="text-muted">
+          {t.hello} {displayName}
+        </p>
+      )}
       {role === "coach" ? (
         <CoachHome uid={auth.user.uid} defaultName={displayName} dict={dict} />
       ) : role === "admin" ? (

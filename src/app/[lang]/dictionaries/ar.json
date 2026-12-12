@@ -311,7 +311,17 @@
     "paymentDue": "الدفع متأخر",
     "studentsTitle": "متدربيّ",
     "studentsEmpty": "لا يوجد متدربون بعد. ستظهر طلبات الانضمام هنا.",
-    "countsLabel": "{students} متدربين · {requests} طلبات"
+    "greeting": "مرحبًا، {name}",
+    "statActive": "المتدربون النشطون",
+    "statRequests": "الطلبات",
+    "statOverdue": "دفعات متأخرة",
+    "statRevenue": "الدخل الشهري",
+    "review": "للمراجعة",
+    "paidUntilShort": "مدفوع حتى {date}",
+    "weekNone": "لا يوجد برنامج هذا الأسبوع",
+    "weekDraft": "الأسبوع مسودة، لم يُنشر بعد",
+    "weekRest": "أسبوع راحة",
+    "weekSessions": "{done}/{planned} حصص"
   },
   "specialties": {
     "bodybuilding": "كمال الأجسام",

@@ -311,7 +311,17 @@
     "paymentDue": "Paiement en retard",
     "studentsTitle": "Mes élèves",
     "studentsEmpty": "Aucun élève pour l'instant. Les demandes d'inscription apparaîtront ici.",
-    "countsLabel": "{students} élèves · {requests} demandes"
+    "greeting": "Salut, {name}",
+    "statActive": "Élèves actifs",
+    "statRequests": "Demandes",
+    "statOverdue": "Paiements en retard",
+    "statRevenue": "Revenu mensuel",
+    "review": "À traiter",
+    "paidUntilShort": "Payé jusqu’au {date}",
+    "weekNone": "Pas de programme cette semaine",
+    "weekDraft": "Semaine en brouillon, pas encore publiée",
+    "weekRest": "Semaine de repos",
+    "weekSessions": "{done}/{planned} séances"
   },
   "specialties": {
     "bodybuilding": "Musculation",

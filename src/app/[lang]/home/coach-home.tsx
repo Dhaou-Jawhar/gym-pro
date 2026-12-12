@@ -74,16 +74,23 @@ export function CoachHome({ uid, defaultName, dict }: { uid: string; defaultName
 
   return (
     <section className="flex flex-col gap-6">
-      <CoachStudents uid={uid} dict={dict} />
+      <CoachStudents uid={uid} name={coach.displayName} priceTND={coach.priceTND} dict={dict} />
 
       {/* Secondary: sharing and editing the coach's own profile. */}
-      <div className="mt-4 flex flex-col gap-3 rounded-xl bg-brand/5 p-4">
-        <h2 className="font-semibold">{t.inviteTitle}</h2>
-        <p className="text-sm text-muted">{t.inviteHint}</p>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button type="button" onClick={copyInvite} className="btn-secondary">
+      <div className="surface mt-2 flex flex-col gap-3 p-4">
+        <div>
+          <h2 className="font-semibold">{t.inviteTitle}</h2>
+          <p className="text-sm text-muted">{t.inviteHint}</p>
+        </div>
+        <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-black/40 p-1.5 ps-3">
+          <span dir="ltr" className="min-w-0 flex-1 truncate font-mono text-sm text-brand-light">
+            {location.host}/coach/{uid}
+          </span>
+          <button type="button" onClick={copyInvite} className={`btn shrink-0 px-3 py-1.5 text-sm ${copied ? "bg-brand/15 text-brand-light" : "btn-primary"}`}>
             {copied ? t.inviteCopied : t.inviteCopy}
           </button>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <Link href={`/${lang}/coach/${uid}`} className="link text-sm">
             {t.viewProfile}
           </Link>
