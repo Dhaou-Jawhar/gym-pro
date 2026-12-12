@@ -11,6 +11,7 @@ import type { Dictionary } from "../../dictionaries";
 import { Avatar } from "../../home/avatar";
 import { MONTH_MS, isPaymentDue, type BodyMetric, type Relationship } from "../../home/relationship";
 import { StudentPrograms } from "../../program/student-programs";
+import { ProgressDashboard } from "../../progress/progress-dashboard";
 
 // Coach's view of one request or student (relationships/{id}).
 export function StudentDetail({ dict }: { dict: Dictionary }) {
@@ -147,6 +148,13 @@ export function StudentDetail({ dict }: { dict: Dictionary }) {
       )}
 
       {rel.status === "active" && <StudentPrograms relId={id} studentId={rel.studentId} coachId={rel.coachId} dict={dict} />}
+
+      {rel.status === "active" && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold">{dict.progress.coachTitle}</h2>
+          <ProgressDashboard studentId={rel.studentId} dict={dict} coach={{ coachId: rel.coachId, relId: id }} />
+        </section>
+      )}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{t.intakeTitle}</h2>

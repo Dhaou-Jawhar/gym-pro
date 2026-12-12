@@ -4,15 +4,20 @@ import assert from "node:assert/strict";
 import { deleteApp, initializeApp } from "firebase/app";
 import {
   Timestamp,
+  addDoc,
   collection,
   connectFirestoreEmulator,
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
   getFirestore,
+  orderBy,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
   writeBatch,
 } from "firebase/firestore";
 
@@ -189,6 +194,28 @@ test("the student logs weights, the coach reads them, nobody else can", async ()
   await assert.rejects(setDoc(doc(s2, "programs", publishedWeek, "logs", "1"), log), /permission/i);
   await assert.rejects(getDoc(doc(s2, "programs", publishedWeek, "logs", "0")), /permission/i);
   await assert.rejects(setDoc(doc(s1, "programs", publishedWeek, "logs", "9"), log), /permission/i);
+});
+
+// Progress dashboard: the same queries the charts run.
+
+test("the student adds a measurement; they and their coach can chart it, another coach cannot", async () => {
+  const metric = { date: serverTimestamp(), weightKg: 81.5, bodyFatPct: 17, skeletalMuscleKg: 36, bmi: 25.2, printout: "" };
+  await addDoc(collection(s1, "students", "s1", "bodyMetrics"), metric);
+  const metrics = query(collection(c1, "students", "s1", "bodyMetrics"), orderBy("date"));
+  assert.ok((await getDocs(metrics)).size >= 2);
+  await assert.rejects(getDocs(query(collection(c2, "students", "s1", "bodyMetrics"), orderBy("date"))), /permission/i);
+
+  const studentWeeks = await getDocs(query(collection(s1, "programs"), where("studentId", "==", "s1"), where("status", "==", "published")));
+  assert.ok(studentWeeks.docs.some((d) => d.id === publishedWeek));
+  const coachWeeks = query(
+    collection(c1, "programs"),
+    where("coachId", "==", "c1"),
+    where("relationshipId", "==", thirdRequest.relId),
+    where("status", "==", "published"),
+  );
+  assert.equal((await getDocs(coachWeeks)).size, 1);
+  await getDocs(collection(s1, "programs", publishedWeek, "logs"));
+  await getDocs(collection(c1, "programs", publishedWeek, "logs"));
 });
 
 // Part 6: custom exercises.

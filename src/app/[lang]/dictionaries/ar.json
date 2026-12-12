@@ -7,7 +7,8 @@
     "coaches": "المدربون",
     "offline": "لا يوجد اتصال. ستُحفظ تعديلاتك عند عودة الشبكة، أبقِ التطبيق مفتوحًا.",
     "profile": "الملف الشخصي",
-    "logout": "تسجيل الخروج"
+    "logout": "تسجيل الخروج",
+    "progress": "التقدم"
   },
   "landing": {
     "title": "مدربك. برنامجك. كل أسبوع.",
@@ -349,5 +350,33 @@
       "student": "متدرب",
       "admin": "مشرف"
     }
+  },
+  "progress": {
+    "title": "تقدّمي",
+    "coachTitle": "التقدم",
+    "sessions": "الحصص المنجزة",
+    "adherence": "الالتزام",
+    "weightChange": "الوزن",
+    "consistency": "الانتظام",
+    "consistencyHint": "الحصص المنجزة من المبرمجة، كل أسبوع",
+    "sessionsOf": "{done}/{planned} حصص",
+    "strength": "القوة",
+    "strengthHint": "أعلى وزن مُنجز، كل أسبوع",
+    "chooseExercise": "التمرين",
+    "body": "الجسم",
+    "weight": "الوزن",
+    "bodyFat": "الدهون",
+    "muscle": "العضلات",
+    "addMeasurement": "أضف قياسًا",
+    "addHint": "بعد اختبار InBody جديد.",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "saveError": "لم يُحفظ القياس. حاول مجددًا.",
+    "showData": "عرض البيانات",
+    "chartLabel": "{name}: من {from} إلى {to}",
+    "noTraining": "ستظهر الحصص المنجزة هنا.",
+    "noLifts": "ستظهر أوزان المجموعات المنجزة هنا.",
+    "noMetrics": "لا توجد قياسات بعد.",
+    "error": "تعذّر تحميل التقدم."
   }
 }

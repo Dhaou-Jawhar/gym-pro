@@ -7,7 +7,8 @@
     "coaches": "Coachs",
     "offline": "Pas de connexion. Tes modifications seront enregistrées au retour du réseau, garde l'app ouverte.",
     "profile": "Profil",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "progress": "Progrès"
   },
   "landing": {
     "title": "Ton coach. Ton programme. Chaque semaine.",
@@ -349,5 +350,33 @@
       "student": "Élève",
       "admin": "Admin"
     }
+  },
+  "progress": {
+    "title": "Mes progrès",
+    "coachTitle": "Progrès",
+    "sessions": "Séances faites",
+    "adherence": "Assiduité",
+    "weightChange": "Poids",
+    "consistency": "Régularité",
+    "consistencyHint": "Séances faites sur prévues, par semaine",
+    "sessionsOf": "{done}/{planned} séances",
+    "strength": "Force",
+    "strengthHint": "Charge max cochée, par semaine",
+    "chooseExercise": "Exercice",
+    "body": "Corps",
+    "weight": "Poids",
+    "bodyFat": "Masse grasse",
+    "muscle": "Muscle",
+    "addMeasurement": "Ajouter une mesure",
+    "addHint": "Après un nouveau test InBody.",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "saveError": "Mesure non enregistrée. Réessaie.",
+    "showData": "Voir les données",
+    "chartLabel": "{name} : de {from} à {to}",
+    "noTraining": "Les séances terminées apparaîtront ici.",
+    "noLifts": "Les charges des séries cochées apparaîtront ici.",
+    "noMetrics": "Aucune mesure pour l’instant.",
+    "error": "Impossible de charger les progrès."
   }
 }
