@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { Readex_Pro } from "next/font/google";
 import { lang } from "next/root-params";
@@ -34,7 +35,10 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
             <Link href={`/${locale}`} className="text-lg font-bold tracking-tight">
               Gym Pro
             </Link>
-            <LangSwitch label={dict.nav.switchLang} />
+            {/* Reads the URL, which on dynamic routes (coach/[uid]) is request-time data. */}
+            <Suspense>
+              <LangSwitch label={dict.nav.switchLang} />
+            </Suspense>
           </header>
           <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 pb-12">{children}</main>
         </AuthProvider>

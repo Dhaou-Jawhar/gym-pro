@@ -5,7 +5,7 @@ import Image from "next/image";
 import { collection, deleteField, doc, onSnapshot, serverTimestamp, updateDoc } from "firebase/firestore";
 import { firebase } from "@/lib/firebase";
 import type { Dictionary } from "../dictionaries";
-import type { Coach } from "./coach";
+import type { Coach, CoachPrivate } from "./coach";
 
 type Row = Coach & { id: string };
 const SECTIONS = ["pending", "approved", "suspended", "rejected"] as const;
@@ -13,17 +13,24 @@ const SECTIONS = ["pending", "approved", "suspended", "rejected"] as const;
 export function AdminHome({ dict }: { dict: Dictionary }) {
   const t = dict.admin;
   const [coaches, setCoaches] = useState<Row[] | null>(null);
+  const [details, setDetails] = useState<Record<string, CoachPrivate>>({});
   const [rejecting, setRejecting] = useState<string | null>(null);
   const [error, setError] = useState(false);
 
-  useEffect(
-    () =>
-      // shortcut: loads every coach; add a status filter + pagination once there are hundreds.
-      onSnapshot(collection(firebase().db, "coaches"), (snap) =>
-        setCoaches(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Coach) }))),
-      ),
-    [],
-  );
+  useEffect(() => {
+    const { db } = firebase();
+    // shortcut: loads every coach; add a status filter + pagination once there are hundreds.
+    const stopCoaches = onSnapshot(collection(db, "coaches"), (snap) =>
+      setCoaches(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Coach) }))),
+    );
+    const stopDetails = onSnapshot(collection(db, "coachPrivate"), (snap) =>
+      setDetails(Object.fromEntries(snap.docs.map((d) => [d.id, d.data() as CoachPrivate]))),
+    );
+    return () => {
+      stopCoaches();
+      stopDetails();
+    };
+  }, []);
 
   async function review(id: string, status: Coach["status"], rejectionReason?: string) {
     setError(false);
@@ -79,11 +86,13 @@ export function AdminHome({ dict }: { dict: Dictionary }) {
                     <p className="text-sm">{c.specialties.map((s) => dict.specialties[s]).join(", ")}</p>
                     <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
                       <dt className="text-steel">{t.phone}</dt>
-                      <dd dir="ltr" className="text-start">{c.phone}</dd>
+                      <dd dir="ltr" className="text-start">{details[c.id]?.phone ?? t.none}</dd>
                       <dt className="text-steel">{t.social}</dt>
                       <dd className="truncate">{c.socialLink ? <ExternalLink href={c.socialLink} /> : t.none}</dd>
                       <dt className="text-steel">{t.certificate}</dt>
-                      <dd className="truncate">{c.certificateLink ? <ExternalLink href={c.certificateLink} /> : t.none}</dd>
+                      <dd className="truncate">
+                        {details[c.id]?.certificateLink ? <ExternalLink href={details[c.id].certificateLink} /> : t.none}
+                      </dd>
                     </dl>
                   </>
                 )}

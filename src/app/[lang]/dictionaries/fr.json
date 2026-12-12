@@ -52,9 +52,18 @@
   },
   "home": {
     "loading": "Chargement…",
-    "hello": "Salut",
-    "studentTitle": "Trouver un coach",
-    "studentEmpty": "La liste des coachs arrive bientôt."
+    "hello": "Salut"
+  },
+  "directory": {
+    "title": "Trouver un coach",
+    "empty": "Aucun coach disponible pour le moment. Reviens bientôt.",
+    "error": "Impossible de charger les coachs. Vérifie ta connexion et réessaie.",
+    "perMonth": "TND / mois"
+  },
+  "coachPage": {
+    "back": "Tous les coachs",
+    "about": "Présentation",
+    "notFound": "Ce coach n'existe pas ou n'est plus disponible."
   },
   "coach": {
     "formTitle": "Ton profil de coach",
@@ -82,6 +91,11 @@
     "edit": "Modifier mon profil",
     "suspendedTitle": "Compte suspendu",
     "suspendedHint": "Ton compte coach est suspendu. Contacte le support pour en savoir plus.",
+    "inviteTitle": "Ton lien d'invitation",
+    "inviteHint": "Envoie ce lien à tes élèves actuels : il ouvre ton profil, d'où ils pourront te rejoindre.",
+    "inviteCopy": "Copier le lien",
+    "inviteCopied": "Lien copié",
+    "viewProfile": "Voir mon profil public",
     "studentsTitle": "Mes élèves",
     "studentsEmpty": "Aucun élève pour l'instant. Les demandes d'inscription apparaîtront ici."
   },

@@ -2,20 +2,21 @@
 
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
-import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { doc, serverTimestamp, writeBatch } from "firebase/firestore";
 import { firebase } from "@/lib/firebase";
 import type { Dictionary } from "../dictionaries";
-import { SPECIALTIES, resizePhoto, type Coach } from "./coach";
+import { SPECIALTIES, resizePhoto, type Coach, type CoachPrivate } from "./coach";
 
 type Props = {
   uid: string;
   coach: Coach | null;
+  details: CoachPrivate | null;
   defaultName: string;
   dict: Dictionary;
   onSubmitted: () => void;
 };
 
-export function CoachProfileForm({ uid, coach, defaultName, dict, onSubmitted }: Props) {
+export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSubmitted }: Props) {
   const t = dict.coach;
   const [photo, setPhoto] = useState(coach?.photo ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -32,19 +33,21 @@ export function CoachProfileForm({ uid, coach, defaultName, dict, onSubmitted }:
     setError(null);
     setBusy(true);
     try {
+      const { db } = firebase();
+      const batch = writeBatch(db);
       // Full overwrite on purpose: resubmitting clears the previous rejection reason.
-      await setDoc(doc(firebase().db, "coaches", uid), {
+      batch.set(doc(db, "coaches", uid), {
         displayName: value("displayName"),
         photo,
         bio: value("bio"),
         specialties,
         priceTND: Number(value("priceTND")),
-        phone: value("phone"),
         socialLink: value("socialLink"),
-        certificateLink: value("certificateLink"),
         status: "pending",
         submittedAt: serverTimestamp(),
       });
+      batch.set(doc(db, "coachPrivate", uid), { phone: value("phone"), certificateLink: value("certificateLink") });
+      await batch.commit();
       onSubmitted();
     } catch (err) {
       console.error(err);
@@ -131,7 +134,7 @@ export function CoachProfileForm({ uid, coach, defaultName, dict, onSubmitted }:
 
         <label className="flex flex-col gap-1.5 font-medium">
           {t.phone}
-          <input name="phone" type="tel" required pattern="[0-9+ ]{8,20}" autoComplete="tel" defaultValue={coach?.phone} dir="ltr" className="field" />
+          <input name="phone" type="tel" required pattern="[0-9+ ]{8,20}" autoComplete="tel" defaultValue={details?.phone} dir="ltr" className="field" />
           <span className="text-sm font-normal text-steel">{t.phoneHint}</span>
         </label>
 
@@ -142,7 +145,7 @@ export function CoachProfileForm({ uid, coach, defaultName, dict, onSubmitted }:
 
         <label className="flex flex-col gap-1.5 font-medium">
           {t.certificate}
-          <input name="certificateLink" type="url" maxLength={300} defaultValue={coach?.certificateLink} dir="ltr" className="field" />
+          <input name="certificateLink" type="url" maxLength={300} defaultValue={details?.certificateLink} dir="ltr" className="field" />
           <span className="text-sm font-normal text-steel">{t.certificateHint}</span>
         </label>
 

@@ -2,19 +2,24 @@ import type { Timestamp } from "firebase/firestore";
 
 export const SPECIALTIES = ["bodybuilding", "weightLoss", "strength", "fitness", "conditioning"] as const;
 
+// Public once approved: shown in the directory and on the coach's profile page.
 export type Coach = {
   displayName: string;
   photo: string; // small JPEG data URL, see resizePhoto
   bio: string;
   specialties: (typeof SPECIALTIES)[number][];
   priceTND: number;
-  phone: string;
   socialLink: string;
-  certificateLink: string;
   status: "pending" | "approved" | "rejected" | "suspended";
   rejectionReason?: string;
   submittedAt: Timestamp;
   reviewedAt?: Timestamp;
+};
+
+// coachPrivate/{uid}: only the coach and admins can read it.
+export type CoachPrivate = {
+  phone: string;
+  certificateLink: string;
 };
 
 // shortcut: photo lives in Firestore as a ~30 KB data URL to avoid needing Firebase Storage (Blaze plan); move to Storage when uploads grow.

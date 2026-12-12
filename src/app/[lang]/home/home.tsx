@@ -7,6 +7,7 @@ import { useAuth } from "../auth-provider";
 import type { Dictionary } from "../dictionaries";
 import { AdminHome } from "./admin-home";
 import { CoachHome } from "./coach-home";
+import { Directory } from "./directory";
 
 export function Home({ dict }: { dict: Dictionary }) {
   const t = dict.home;
@@ -37,10 +38,7 @@ export function Home({ dict }: { dict: Dictionary }) {
       ) : role === "admin" ? (
         <AdminHome dict={dict} />
       ) : (
-        <>
-          <h1 className="text-3xl font-bold tracking-tight">{t.studentTitle}</h1>
-          <p className="rounded-lg border-2 border-dashed border-graphite/15 p-6 text-steel">{t.studentEmpty}</p>
-        </>
+        <Directory dict={dict} />
       )}
     </section>
   );
