@@ -2,7 +2,7 @@
 
 import { createContext, use, useEffect, useState, type ReactNode } from "react";
 import { onAuthStateChanged, signOut, type User } from "firebase/auth";
-import { doc, onSnapshot } from "firebase/firestore";
+import { doc, onSnapshot, type Timestamp } from "firebase/firestore";
 import { firebase } from "@/lib/firebase";
 
 export type Profile = {
@@ -10,6 +10,7 @@ export type Profile = {
   displayName: string;
   photoURL: string | null;
   locale: string;
+  createdAt?: Timestamp;
 };
 
 // profile is null until the user has picked a role.

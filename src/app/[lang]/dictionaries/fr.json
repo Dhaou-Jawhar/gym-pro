@@ -349,7 +349,36 @@
       "coach": "Coach",
       "student": "Élève",
       "admin": "Admin"
-    }
+    },
+    "edit": "Modifier mon profil",
+    "editTitle": "Modifier mon profil",
+    "name": "Nom affiché",
+    "photoAdd": "Ajouter une photo",
+    "photoChange": "Changer la photo",
+    "photoRemove": "Retirer la photo",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "saveError": "Profil non enregistré. Réessaie.",
+    "coach": "Coach",
+    "requestPending": "demande en attente",
+    "findCoach": "Trouver un coach",
+    "goal": "Objectif",
+    "height": "Taille",
+    "weight": "Poids actuel",
+    "memberSince": "Membre depuis",
+    "status": "Statut",
+    "statuses": {
+      "pending": "En attente de validation",
+      "approved": "Validé",
+      "rejected": "Refusé",
+      "suspended": "Suspendu"
+    },
+    "specialties": "Spécialités",
+    "price": "Tarif",
+    "phone": "Téléphone (privé)",
+    "social": "Réseau",
+    "bio": "Présentation",
+    "completeProfile": "Complète ton profil coach pour apparaître dans l’annuaire."
   },
   "progress": {
     "title": "Mes progrès",

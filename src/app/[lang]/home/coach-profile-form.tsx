@@ -53,6 +53,8 @@ export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSub
         submittedAt: serverTimestamp(),
       });
       batch.set(doc(db, "coachPrivate", uid), { phone: value("phone"), certificateLink: value("certificateLink") });
+      // Same name and photo in the header avatar and "Mon profil".
+      batch.update(doc(db, "users", uid), { displayName: value("displayName"), photoURL: photo });
       await batch.commit();
       onSubmitted();
     } catch (err) {

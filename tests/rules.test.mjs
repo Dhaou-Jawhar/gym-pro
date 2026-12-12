@@ -218,6 +218,20 @@ test("the student adds a measurement; they and their coach can chart it, another
   await getDocs(collection(c1, "programs", publishedWeek, "logs"));
 });
 
+// Mon profil: name and photo.
+
+test("a student edits their name and photo, and syncs them to their coach's copy", async () => {
+  const photo = "data:image/jpeg;base64,AAAA";
+  await updateDoc(doc(s1, "users", "s1"), { displayName: "Yassine M.", photoURL: photo });
+  await updateDoc(doc(s1, "users", "s1"), { displayName: "Yassine M.", photoURL: null });
+  await assert.rejects(updateDoc(doc(s1, "users", "s1"), { displayName: "Y" }), /permission/i);
+  await assert.rejects(updateDoc(doc(s1, "users", "s1"), { displayName: "Yassine", photoURL: "http://evil.example/x.png" }), /permission/i);
+
+  await updateDoc(doc(s1, "relationships", thirdRequest.relId), { studentName: "Yassine M.", studentPhotoURL: photo });
+  await assert.rejects(updateDoc(doc(s1, "relationships", thirdRequest.relId), { coachName: "Someone else" }), /permission/i);
+  await assert.rejects(updateDoc(doc(s2, "relationships", thirdRequest.relId), { studentName: "Not me" }), /permission/i);
+});
+
 // Part 6: custom exercises.
 
 test("a coach's custom exercises are private to them", async () => {

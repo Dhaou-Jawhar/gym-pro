@@ -349,7 +349,36 @@
       "coach": "مدرب",
       "student": "متدرب",
       "admin": "مشرف"
-    }
+    },
+    "edit": "تعديل ملفي",
+    "editTitle": "تعديل ملفي",
+    "name": "الاسم الظاهر",
+    "photoAdd": "أضف صورة",
+    "photoChange": "غيّر الصورة",
+    "photoRemove": "احذف الصورة",
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "saveError": "لم يُحفظ الملف. حاول مجددًا.",
+    "coach": "المدرب",
+    "requestPending": "طلب قيد الانتظار",
+    "findCoach": "ابحث عن مدرب",
+    "goal": "الهدف",
+    "height": "الطول",
+    "weight": "الوزن الحالي",
+    "memberSince": "عضو منذ",
+    "status": "الحالة",
+    "statuses": {
+      "pending": "قيد المراجعة",
+      "approved": "مقبول",
+      "rejected": "مرفوض",
+      "suspended": "موقوف"
+    },
+    "specialties": "التخصصات",
+    "price": "السعر",
+    "phone": "الهاتف (خاص)",
+    "social": "الشبكة",
+    "bio": "نبذة",
+    "completeProfile": "أكمل ملفك كمدرب لتظهر في قائمة المدربين."
   },
   "progress": {
     "title": "تقدّمي",

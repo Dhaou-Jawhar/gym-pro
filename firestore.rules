@@ -8,12 +8,19 @@ service cloud.firestore {
       function validShape() {
         return request.resource.data.keys().hasOnly(['role', 'displayName', 'photoURL', 'locale', 'createdAt']);
       }
+      // Edited from "Mon profil": a name, and a Google photo URL or an uploaded small JPEG.
+      function validProfile() {
+        let d = request.resource.data;
+        return d.displayName is string && d.displayName.size() >= 2 && d.displayName.size() <= 60
+          && (d.photoURL == null || (d.photoURL is string && d.photoURL.size() < 200000
+              && (d.photoURL.matches('https://.+') || d.photoURL.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+'))));
+      }
 
       allow read: if isOwner();
       // Admin is never self-assigned; it is set manually.
       allow create: if isOwner() && validShape() && request.resource.data.role in ['coach', 'student'];
       // Role is permanent once chosen.
-      allow update: if isOwner() && validShape() && request.resource.data.role == resource.data.role;
+      allow update: if isOwner() && validShape() && validProfile() && request.resource.data.role == resource.data.role;
     }
 
     function role() {
@@ -183,6 +190,12 @@ service cloud.firestore {
       allow update: if
         // Student: withdraw a pending request, or leave their coach.
         (isStudent() && ((from('pending') && to('cancelled') && changes(['status'])) || ending('student')))
+        // Student: keep the coach's copy of their name and photo in sync with "Mon profil".
+        || (isStudent() && resource.data.status in ['pending', 'active'] && changes(['studentName', 'studentPhotoURL'])
+          && request.resource.data.studentName is string && request.resource.data.studentName.size() >= 2
+          && request.resource.data.studentName.size() <= 60
+          && (request.resource.data.studentPhotoURL == null || (request.resource.data.studentPhotoURL is string
+              && request.resource.data.studentPhotoURL.size() < 200000)))
         || (isApprovedCoach() && (
           // Accept: paid for the first month from today.
           (from('pending') && to('active') && changes(['status', 'acceptedAt', 'paidUntil'])
