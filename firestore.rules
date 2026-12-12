@@ -187,16 +187,19 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/coaches/$(request.auth.uid)).data.status == 'approved';
       }
 
+      // Separate allow statements (they are OR-ed) keep each expression small enough for the
+      // production rules compiler, which rejects one big expression as "too complex".
+
+      // Student: withdraw a pending request, or leave their coach.
+      allow update: if isStudent() && ((from('pending') && to('cancelled') && changes(['status'])) || ending('student'));
+      // Student: keep the coach's copy of their name and photo in sync with "Mon profil".
+      allow update: if isStudent() && resource.data.status in ['pending', 'active'] && changes(['studentName', 'studentPhotoURL'])
+        && request.resource.data.studentName is string && request.resource.data.studentName.size() >= 2
+        && request.resource.data.studentName.size() <= 60
+        && (request.resource.data.studentPhotoURL == null || (request.resource.data.studentPhotoURL is string
+            && request.resource.data.studentPhotoURL.size() < 200000));
       allow update: if
-        // Student: withdraw a pending request, or leave their coach.
-        (isStudent() && ((from('pending') && to('cancelled') && changes(['status'])) || ending('student')))
-        // Student: keep the coach's copy of their name and photo in sync with "Mon profil".
-        || (isStudent() && resource.data.status in ['pending', 'active'] && changes(['studentName', 'studentPhotoURL'])
-          && request.resource.data.studentName is string && request.resource.data.studentName.size() >= 2
-          && request.resource.data.studentName.size() <= 60
-          && (request.resource.data.studentPhotoURL == null || (request.resource.data.studentPhotoURL is string
-              && request.resource.data.studentPhotoURL.size() < 200000)))
-        || (isApprovedCoach() && (
+        (isApprovedCoach() && (
           // Accept: paid for the first month from today.
           (from('pending') && to('active') && changes(['status', 'acceptedAt', 'paidUntil'])
             && request.resource.data.acceptedAt == request.time && paidUntilWithin(31))
