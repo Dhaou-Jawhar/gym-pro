@@ -7,9 +7,11 @@ import "../globals.css";
 import { AuthProvider } from "./auth-provider";
 import { LangSwitch } from "./lang-switch";
 import { OfflineBanner } from "./offline-banner";
+import { TabBar } from "./tab-bar";
 import { getDictionary, locales } from "./dictionaries";
 
-const readex = Readex_Pro({ subsets: ["latin", "arabic"], variable: "--font-readex" });
+// HEXP is Readex Pro's width axis, used by the `title` and `figure` utilities.
+const readex = Readex_Pro({ subsets: ["latin", "arabic"], axes: ["HEXP"], variable: "--font-readex" });
 
 export async function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -34,7 +36,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <OfflineBanner message={dict.nav.offline} />
         <AuthProvider>
           <header className="mx-auto flex w-full max-w-xl items-center justify-between px-4 py-4">
-            <Link href={`/${locale}`} className="text-lg font-bold tracking-tight">
+            <Link href={`/${locale}`} className="title text-lg">
               Gym Pro
             </Link>
             {/* Reads the URL, which on dynamic routes (coach/[uid]) is request-time data. */}
@@ -42,7 +44,11 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
               <LangSwitch label={dict.nav.switchLang} />
             </Suspense>
           </header>
-          <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 pb-12">{children}</main>
+          {/* Bottom padding leaves room for the tab bar. */}
+          <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 pb-28">{children}</main>
+          <Suspense>
+            <TabBar t={dict.nav} />
+          </Suspense>
         </AuthProvider>
       </body>
     </html>

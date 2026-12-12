@@ -102,7 +102,7 @@ export function IntakeForm({ dict }: { dict: Dictionary }) {
       <div className="flex items-center gap-4">
         <Image src={coach.photo} alt="" width={64} height={64} unoptimized className="size-16 rounded-full object-cover" />
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
+          <h1 className="text-2xl title">
             {t.title} {coach.displayName}
           </h1>
           <p className="text-steel">{t.hint}</p>

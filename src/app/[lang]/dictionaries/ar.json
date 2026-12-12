@@ -2,6 +2,9 @@
   "nav": {
     "switchLang": "Français",
     "settings": "الإعدادات",
+    "home": "الرئيسية",
+    "exercises": "التمارين",
+    "coaches": "المدربون",
     "offline": "لا يوجد اتصال. ستُحفظ تعديلاتك عند عودة الشبكة، أبقِ التطبيق مفتوحًا."
   },
   "landing": {
@@ -167,12 +170,18 @@
     "type": "النوع",
     "reps": "التكرارات",
     "kg": "كغ",
-    "restSec": "الراحة (ث)",
+    "restSec": "الراحة",
     "setTypes": {
       "normal": "عادية",
       "warmup": "إحماء",
       "drop": "تنازلية",
       "failure": "حتى الفشل"
+    },
+    "setTypesShort": {
+      "normal": "عادية",
+      "warmup": "إحماء",
+      "drop": "تنازلية",
+      "failure": "فشل"
     },
     "addSet": "إضافة مجموعة",
     "removeSet": "حذف المجموعة",

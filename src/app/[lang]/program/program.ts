@@ -1,6 +1,20 @@
 import type { Timestamp } from "firebase/firestore";
 
 export const SET_TYPES = ["normal", "warmup", "drop", "failure"] as const;
+
+// Plate colour per set type: start edge of set rows, and plates on the progress barbell.
+export const SET_TYPE_EDGE: Record<(typeof SET_TYPES)[number], string> = {
+  normal: "border-plate-blue",
+  warmup: "border-plate-yellow",
+  drop: "border-plate-red",
+  failure: "border-graphite",
+};
+export const SET_TYPE_PLATE: Record<(typeof SET_TYPES)[number], string> = {
+  normal: "h-10 bg-plate-blue",
+  warmup: "h-6 bg-plate-yellow",
+  drop: "h-8 bg-plate-red",
+  failure: "h-10 bg-graphite",
+};
 export const REPS_PATTERN = "\\d{1,3}(-\\d{1,3})?"; // "10" or "8-12"
 
 export type ProgramSet = {

@@ -20,14 +20,14 @@ export function Settings({ t }: { t: Dictionary["settings"] }) {
 
   return (
     <section className="flex flex-col gap-6 pt-6">
-      <h1 className="text-3xl font-bold tracking-tight">{t.title}</h1>
-      <div>
+      <h1 className="text-3xl title">{t.title}</h1>
+      <div className="surface p-4">
         <h2 className="font-semibold">{t.account}</h2>
         <p className="text-steel" dir="ltr">
           {auth.user.email}
         </p>
       </div>
-      <button type="button" onClick={() => signOut(firebase().auth)} className="btn-secondary self-start">
+      <button type="button" onClick={() => signOut(firebase().auth)} className="btn-secondary self-start text-plate-red">
         {t.signOut}
       </button>
     </section>

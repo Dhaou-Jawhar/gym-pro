@@ -39,7 +39,7 @@ export function StudentHome({ uid, dict }: { uid: string; dict: Dictionary }) {
   if (data?.status === "pending") {
     return (
       <section className="flex flex-col gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">{t.pendingTitle}</h1>
+        <h1 className="text-3xl title">{t.pendingTitle}</h1>
         <p className="text-steel">{t.pendingHint.replace("{coach}", data.coachName)}</p>
         {alert}
         <button type="button" onClick={() => update({ status: "cancelled" })} disabled={busy} className="btn-secondary self-start">
@@ -57,7 +57,7 @@ export function StudentHome({ uid, dict }: { uid: string; dict: Dictionary }) {
     };
     return (
       <section className="flex flex-col gap-6">
-        <p className="rounded-lg bg-plate-blue/5 px-4 py-3">
+        <p className="rounded-xl bg-plate-blue/5 px-4 py-3">
           <span className="text-steel">{t.activeTitle} : </span>
           <span className="font-semibold">{data.coachName}</span>
         </p>
@@ -73,7 +73,7 @@ export function StudentHome({ uid, dict }: { uid: string; dict: Dictionary }) {
   return (
     <>
       {data?.status === "declined" && (
-        <div role="status" className="rounded-md bg-graphite/5 px-4 py-3">
+        <div role="status" className="rounded-xl bg-graphite/5 px-4 py-3">
           <p className="font-semibold">{t.declined.replace("{coach}", data.coachName)}</p>
           {data.declineReason && (
             <p dir="auto" className="mt-1 text-steel">

@@ -2,6 +2,9 @@
   "nav": {
     "switchLang": "العربية",
     "settings": "Paramètres",
+    "home": "Accueil",
+    "exercises": "Exercices",
+    "coaches": "Coachs",
     "offline": "Pas de connexion. Tes modifications seront enregistrées au retour du réseau, garde l'app ouverte."
   },
   "landing": {
@@ -167,12 +170,18 @@
     "type": "Type",
     "reps": "Reps",
     "kg": "kg",
-    "restSec": "Repos (s)",
+    "restSec": "Repos",
     "setTypes": {
       "normal": "Normale",
       "warmup": "Échauffement",
       "drop": "Dégressive",
       "failure": "Jusqu'à l'échec"
+    },
+    "setTypesShort": {
+      "normal": "Normale",
+      "warmup": "Échauff.",
+      "drop": "Dégress.",
+      "failure": "Échec"
     },
     "addSet": "Ajouter une série",
     "removeSet": "Supprimer la série",

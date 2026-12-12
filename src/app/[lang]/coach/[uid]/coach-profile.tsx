@@ -29,16 +29,16 @@ export function CoachProfile({ dict }: { dict: Dictionary }) {
 
   return (
     <article className="flex flex-col gap-6 pt-6">
-      <Link href={`/${lang}/home`} className="self-start text-sm font-medium text-plate-blue underline-offset-4 hover:underline">
+      <Link href={`/${lang}/home`} className="self-start link text-sm">
         {t.back}
       </Link>
 
       <div className="flex items-center gap-5">
         <Image src={coach.photo} alt="" width={112} height={112} unoptimized className="size-28 rounded-full object-cover" />
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{coach.displayName}</h1>
-          <p className="mt-1 text-lg font-semibold text-plate-blue">
-            {coach.priceTND} {dict.directory.perMonth}
+          <h1 className="text-3xl title">{coach.displayName}</h1>
+          <p className="mt-1 text-plate-blue">
+            <span className="figure text-2xl">{coach.priceTND}</span> {dict.directory.perMonth}
           </p>
         </div>
       </div>
@@ -99,7 +99,7 @@ function JoinAction({ dict, lang, coachId }: { dict: Dictionary; lang: string; c
   }
   if (!isStudent || current === undefined) return null;
   if (isOpen(current?.data)) {
-    return <p className="rounded-md bg-graphite/5 px-4 py-3 text-steel">{current!.data.status === "pending" ? t.hasRequest : t.hasCoach}</p>;
+    return <p className="rounded-xl bg-graphite/5 px-4 py-3 text-steel">{current!.data.status === "pending" ? t.hasRequest : t.hasCoach}</p>;
   }
   return (
     <Link href={`/${lang}/coach/${coachId}/join`} className="btn-primary">

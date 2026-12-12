@@ -112,13 +112,13 @@ export function AuthForm({ initialMode, t }: { initialMode: "signin" | "signup";
       {error}
     </p>
   );
-  const link = "self-start font-semibold text-plate-blue underline-offset-4 hover:underline";
+  const link = "self-start link";
 
   if (mode === "reset") {
     return (
       <section className="flex flex-col gap-6 pt-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{t.resetTitle}</h1>
+          <h1 className="text-3xl title">{t.resetTitle}</h1>
           <p className="mt-2 text-steel">{t.resetHint}</p>
         </div>
         {resetSent ? (

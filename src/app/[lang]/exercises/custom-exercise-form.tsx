@@ -34,7 +34,7 @@ export function CustomExerciseForm({ uid, dict, onDone }: { uid: string; dict: D
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-4 rounded-lg border border-graphite/10 bg-white p-4">
+    <form onSubmit={onSubmit} className="flex flex-col gap-4 surface p-4">
       <label className="flex flex-col gap-1.5 font-medium">
         {t.name}
         <input name="name" required minLength={2} maxLength={80} dir="auto" className="field" />

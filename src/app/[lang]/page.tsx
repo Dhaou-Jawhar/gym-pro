@@ -32,7 +32,7 @@ export default async function Landing() {
   return (
     <section className="flex flex-1 flex-col justify-center">
       <Barbell />
-      <h1 className="text-4xl font-bold leading-tight tracking-tight sm:text-5xl">{t.title}</h1>
+      <h1 className="text-4xl title sm:text-5xl">{t.title}</h1>
       <p className="mt-4 max-w-prose text-lg text-steel">{t.subtitle}</p>
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <Link href={`/${locale}/signup`} className="btn-primary">
@@ -44,7 +44,7 @@ export default async function Landing() {
       </div>
       <p className="mt-6 text-steel">
         {t.haveAccount}{" "}
-        <Link href={`/${locale}/login`} className="font-semibold text-plate-blue underline-offset-4 hover:underline">
+        <Link href={`/${locale}/login`} className="link">
           {t.login}
         </Link>
       </p>

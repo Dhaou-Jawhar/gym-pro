@@ -82,17 +82,17 @@ export function StudentPrograms({ relId, studentId, coachId, dict }: { relId: st
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-semibold">{t.title}</h2>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <button type="button" onClick={() => create(emptyDays())} disabled={busy} className="btn-primary">
           {t.newWeek}
         </button>
         {weeks[0] && (
-          <button type="button" onClick={() => create(copyDays(weeks[0].days))} disabled={busy} className="btn-secondary">
+          <button type="button" onClick={() => create(copyDays(weeks[0].days))} disabled={busy} className="link text-sm">
             {t.duplicate}
           </button>
         )}
         {!copying && (
-          <button type="button" onClick={openCopy} disabled={busy} className="btn-secondary">
+          <button type="button" onClick={openCopy} disabled={busy} className="link text-sm">
             {t.copyFrom}
           </button>
         )}
@@ -137,16 +137,16 @@ export function StudentPrograms({ relId, studentId, coachId, dict }: { relId: st
       {weeks.length === 0 ? (
         <p className="text-steel">{t.empty}</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="list overflow-hidden">
           {weeks.map((w) => (
             <li key={w.id}>
               <Link
                 href={`/${lang}/program/${w.id}`}
-                className="flex items-center justify-between gap-3 rounded-lg border border-graphite/10 bg-white p-3 hover:border-plate-blue/40 focus-visible:outline-2 focus-visible:outline-plate-blue"
+                className="flex items-center justify-between gap-3 p-3 hover:bg-graphite/5 focus-visible:outline-2 focus-visible:outline-plate-blue"
               >
                 <span className="font-medium">{weekLabel(w.weekStart)}</span>
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-sm font-medium ${
+                  className={`chip ${
                     w.status === "published" ? "bg-plate-green/15 text-plate-green" : "bg-graphite/10 text-steel"
                   }`}
                 >

@@ -51,7 +51,7 @@ export function AdminHome({ dict }: { dict: Dictionary }) {
 
   return (
     <section className="flex flex-col gap-8">
-      <h1 className="text-3xl font-bold tracking-tight">{t.title}</h1>
+      <h1 className="text-3xl title">{t.title}</h1>
       {error && (
         <p role="alert" className="rounded-md bg-plate-red/10 px-3 py-2 text-plate-red">
           {t.actionError}
@@ -69,7 +69,7 @@ export function AdminHome({ dict }: { dict: Dictionary }) {
             {rows.length === 0 && <p className="text-steel">{t.pendingEmpty}</p>}
 
             {rows.map((c) => (
-              <article key={c.id} className="flex flex-col gap-3 rounded-lg border border-graphite/10 bg-white p-4">
+              <article key={c.id} className="flex flex-col gap-3 surface p-4">
                 <div className="flex items-center gap-3">
                   <Image src={c.photo} alt="" width={56} height={56} unoptimized className="size-14 rounded-full object-cover" />
                   <div>

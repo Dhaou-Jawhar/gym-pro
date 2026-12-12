@@ -83,14 +83,14 @@ export function StudentDetail({ dict }: { dict: Dictionary }) {
 
   return (
     <article className="flex flex-col gap-6 pt-6">
-      <Link href={`/${lang}/home`} className="self-start text-sm font-medium text-plate-blue underline-offset-4 hover:underline">
+      <Link href={`/${lang}/home`} className="self-start link text-sm">
         {t.back}
       </Link>
 
       <div className="flex items-center gap-4">
         <Avatar name={rel.studentName} photo={rel.studentPhotoURL} size={72} />
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{rel.studentName}</h1>
+          <h1 className="text-3xl title">{rel.studentName}</h1>
           {rel.status === "pending" && <p className="text-steel">{t.requestedOn.replace("{date}", date(rel.requestedAt))}</p>}
         </div>
       </div>
@@ -109,7 +109,7 @@ export function StudentDetail({ dict }: { dict: Dictionary }) {
               const reason = String(new FormData(e.currentTarget).get("reason")).trim();
               update({ status: "declined", declineReason: reason }, () => router.replace(`/${lang}/home`));
             }}
-            className="flex flex-col gap-3 rounded-lg border border-graphite/10 bg-white p-4"
+            className="flex flex-col gap-3 surface p-4"
           >
             <label className="flex flex-col gap-1.5 font-medium">
               {t.declineReason}
@@ -136,7 +136,7 @@ export function StudentDetail({ dict }: { dict: Dictionary }) {
         ))}
 
       {rel.status === "active" && rel.paidUntil && (
-        <div className={`flex flex-col gap-3 rounded-lg p-4 ${due ? "bg-plate-red/10" : "bg-plate-green/10"}`}>
+        <div className={`flex flex-col gap-3 rounded-xl p-4 ${due ? "bg-plate-red/10" : "bg-plate-green/10"}`}>
           <p className={`font-semibold ${due ? "text-plate-red" : ""}`}>
             {(due ? t.overdue : t.paidUntil).replace("{date}", date(rel.paidUntil))}
           </p>
@@ -150,7 +150,7 @@ export function StudentDetail({ dict }: { dict: Dictionary }) {
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">{t.intakeTitle}</h2>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-lg border border-graphite/10 bg-white p-4">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 surface p-4">
           <Row label={it.gender}>{i.gender === "male" ? it.male : it.female}</Row>
           <Row label={it.age}>{i.age}</Row>
           <Row label={it.height}>{i.heightCm}</Row>
@@ -166,7 +166,7 @@ export function StudentDetail({ dict }: { dict: Dictionary }) {
       {metric && (
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-semibold">{t.inbodyOn.replace("{date}", date(metric.date))}</h2>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-lg border border-graphite/10 bg-white p-4">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 surface p-4">
             <Row label={it.weight}>{metric.weightKg}</Row>
             <Row label={it.bodyFat}>{metric.bodyFatPct}</Row>
             <Row label={it.muscle}>{metric.skeletalMuscleKg}</Row>

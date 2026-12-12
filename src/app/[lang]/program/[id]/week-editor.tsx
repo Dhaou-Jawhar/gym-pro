@@ -12,6 +12,7 @@ import { ExerciseLibrary } from "../../exercises/exercise-library";
 import {
   REPS_PATTERN,
   SET_TYPES,
+  SET_TYPE_PLATE,
   addDays,
   formatDay,
   newKey,
@@ -122,12 +123,12 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
       }}
       className="flex flex-col gap-5 pt-6"
     >
-      <Link href={`/${lang}/student/${program.relationshipId}`} className="self-start text-sm font-medium text-plate-blue underline-offset-4 hover:underline">
+      <Link href={`/${lang}/student/${program.relationshipId}`} className="self-start link text-sm">
         {t.back}
       </Link>
 
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">
+        <h1 className="text-2xl title">
           {t.weekOf.replace("{date}", formatDay(program.weekStart, lang, { day: "numeric", month: "long" }))}
         </h1>
         <p className="mt-1 text-steel">{isDraft ? t.draftHint : t.publishedHint}</p>
@@ -141,7 +142,7 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
       </div>
 
       {/* Day tabs: weekday + date; rest days are muted. */}
-      <div role="tablist" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
+      <div role="tablist" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {days.map((d, i) => {
           const date = addDays(program.weekStart, i);
           return (
@@ -175,11 +176,11 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
         />
       </label>
 
-      {day.exercises.length === 0 && <p className="rounded-lg border-2 border-dashed border-graphite/15 p-4 text-steel">{t.restHint}</p>}
+      {day.exercises.length === 0 && <p className="rounded-xl border-2 border-dashed border-graphite/15 p-4 text-steel">{t.restHint}</p>}
 
       <ol className="flex flex-col gap-4">
         {day.exercises.map((ex, ei) => (
-          <li key={ex.key} className="flex flex-col gap-3 rounded-lg border border-graphite/10 bg-white p-3">
+          <li key={ex.key} className="flex flex-col gap-3 surface p-3">
             <div className="flex items-center gap-3">
               {ex.image ? (
                 <Image src={ex.image} alt="" width={48} height={48} unoptimized className="size-12 shrink-0 rounded-md object-cover" />
@@ -227,23 +228,32 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
               className="field text-sm"
             />
 
-            <div className="grid grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))_auto] items-center gap-1.5 text-sm">
-              <span className="text-steel">{t.type}</span>
-              <span className="text-steel">{t.reps}</span>
-              <span className="text-steel">{t.kg}</span>
-              <span className="text-steel">{t.restSec}</span>
+            <div className="grid grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] items-center gap-1.5 text-sm">
+              <span className="truncate text-xs text-steel">{t.type}</span>
+              <span className="truncate text-xs text-steel">{t.reps}</span>
+              <span className="truncate text-xs text-steel">{t.kg}</span>
+              <span className="truncate text-xs text-steel">{t.restSec}</span>
               <span />
               {ex.sets.map((s, si) => {
                 const set = (change: (s: ProgramSet) => void) => edit((ds) => change(ds[dayIndex].exercises[ei].sets[si]));
                 return (
                   <div key={s.key} className="contents">
-                    <select value={s.type} onChange={(e) => set((x) => (x.type = e.target.value as ProgramSet["type"]))} aria-label={t.type} className="field px-1.5 py-2">
-                      {SET_TYPES.map((type) => (
-                        <option key={type} value={type}>
-                          {t.setTypes[type]}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      {/* Mini plate in the set type's colour, same as on the student's screen. */}
+                      <span aria-hidden className={`w-1.5 shrink-0 rounded-sm ${SET_TYPE_PLATE[s.type]}`} />
+                      <select
+                        value={s.type}
+                        onChange={(e) => set((x) => (x.type = e.target.value as ProgramSet["type"]))}
+                        aria-label={t.type}
+                        className="field min-w-0 px-1.5 py-2"
+                      >
+                        {SET_TYPES.map((type) => (
+                          <option key={type} value={type}>
+                            {t.setTypesShort[type]}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                     <input
                       value={s.reps}
                       onChange={(e) => set((x) => (x.reps = e.target.value.trim()))}
@@ -252,7 +262,7 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
                       inputMode="numeric"
                       aria-label={t.reps}
                       dir="ltr"
-                      className="field px-1.5 py-2"
+                      className="field figure px-1.5 py-2"
                     />
                     <input
                       type="number"
@@ -264,7 +274,7 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
                       inputMode="decimal"
                       aria-label={t.kg}
                       dir="ltr"
-                      className="field px-1.5 py-2"
+                      className="field figure px-1.5 py-2"
                     />
                     <input
                       type="number"
@@ -277,7 +287,7 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
                       inputMode="numeric"
                       aria-label={t.restSec}
                       dir="ltr"
-                      className="field px-1.5 py-2"
+                      className="field figure px-1.5 py-2"
                     />
                     <button
                       type="button"
@@ -300,7 +310,7 @@ export function WeekEditor({ dict }: { dict: Dictionary }) {
                 const sets = ds[dayIndex].exercises[ei].sets;
                 sets.push({ ...(sets.at(-1) ?? defaultSet()), key: newKey() });
               })}
-              className="self-start text-sm font-semibold text-plate-blue underline-offset-4 hover:underline"
+              className="self-start link text-sm"
             >
               + {t.addSet}
             </button>

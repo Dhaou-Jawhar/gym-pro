@@ -48,7 +48,7 @@ export function RolePicker({ t }: { t: Dictionary["role"] }) {
   return (
     <section className="flex flex-col gap-6 pt-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">{t.title}</h1>
+        <h1 className="text-3xl title">{t.title}</h1>
         <p className="mt-2 text-steel">{t.subtitle}</p>
       </div>
 

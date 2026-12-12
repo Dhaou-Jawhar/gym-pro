@@ -6,7 +6,8 @@ import { useParams } from "next/navigation";
 import { collection, doc, getDocs, onSnapshot, query, serverTimestamp, setDoc, where } from "firebase/firestore";
 import { firebase } from "@/lib/firebase";
 import type { Dictionary } from "../dictionaries";
-import { addDays, formatDay, mondayOf, type DayLog, type Program } from "../program/program";
+import { SET_TYPE_EDGE, addDays, formatDay, mondayOf, type DayLog, type Program } from "../program/program";
+import { BarbellProgress } from "./barbell-progress";
 
 type Week = Program & { id: string };
 type SetLog = DayLog["sets"][string];
@@ -73,7 +74,7 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
   const lastTime = lastTimeData && lastTimeData.weekId === previous?.id ? lastTimeData.byExercise : {};
 
   if (!weeks) return <p className="text-steel">{dict.home.loading}</p>;
-  if (!week) return <p className="rounded-lg border-2 border-dashed border-graphite/15 p-6 text-steel">{t.noProgram.replace("{coach}", coachName)}</p>;
+  if (!week) return <p className="rounded-xl border-2 border-dashed border-graphite/15 p-6 text-steel">{t.noProgram.replace("{coach}", coachName)}</p>;
 
   const todayOffset = Math.round((Date.parse(mondayOf(new Date())) - Date.parse(week.weekStart)) / 86400000) + ((new Date().getDay() + 6) % 7);
   const di = dayIndex ?? (todayOffset >= 0 && todayOffset <= 6 ? todayOffset : 0);
@@ -104,8 +105,8 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold tracking-tight">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="title text-xl">
           {dict.program.weekOf.replace("{date}", formatDay(week.weekStart, lang, { day: "numeric", month: "long" }))}
         </h2>
         {weeks.length > 1 && (
@@ -116,7 +117,7 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
               setDayIndex(null);
             }}
             aria-label={t.chooseWeek}
-            className="field w-auto"
+            className="field w-auto shrink-0 py-1.5 text-sm"
           >
             {weeks.map((w) => (
               <option key={w.id} value={w.id}>
@@ -127,7 +128,7 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
         )}
       </div>
 
-      <div role="tablist" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1">
+      <div role="tablist" className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
         {week.days.map((d, i) => {
           const date = addDays(week.weekStart, i);
           return (
@@ -150,19 +151,22 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
       </div>
 
       {day.exercises.length === 0 ? (
-        <div className="rounded-lg border-2 border-dashed border-graphite/15 p-6">
+        <div className="rounded-xl border-2 border-dashed border-graphite/15 p-6">
           <p className="font-semibold">{day.name || t.rest}</p>
           <p className="text-steel">{t.restHint}</p>
         </div>
       ) : (
         <>
-          <div className="flex items-baseline justify-between gap-3">
-            <h3 dir="auto" className="text-lg font-semibold">
-              {day.name || t.session}
-            </h3>
-            <p className={`text-sm font-medium ${doneCount === setKeys.length ? "text-plate-green" : "text-steel"}`}>
-              {doneCount === setKeys.length ? `✓ ${t.completed}` : t.progress.replace("{done}", String(doneCount)).replace("{total}", String(setKeys.length))}
-            </p>
+          <div className="flex flex-col gap-1 surface px-4 pt-3 pb-1">
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 dir="auto" className="title text-xl">
+                {day.name || t.session}
+              </h3>
+              <p className={`text-sm font-medium ${doneCount === setKeys.length ? "text-plate-green" : "text-steel"}`}>
+                {doneCount === setKeys.length ? `✓ ${t.completed}` : t.progress.replace("{done}", String(doneCount)).replace("{total}", String(setKeys.length))}
+              </p>
+            </div>
+            <BarbellProgress sets={day.exercises.flatMap((e) => e.sets.map((s) => ({ type: s.type, done: !!daySets[s.key]?.done })))} />
           </div>
 
           {error && (
@@ -173,7 +177,7 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
 
           <ol className="flex flex-col gap-4">
             {day.exercises.map((ex) => (
-              <li key={ex.key} className="flex flex-col gap-3 rounded-lg border border-graphite/10 bg-white p-3">
+              <li key={ex.key} className="flex flex-col gap-3 surface p-3">
                 <div className="flex items-center gap-3">
                   {ex.image ? (
                     <Image src={ex.image} alt="" width={56} height={56} unoptimized className="size-14 shrink-0 rounded-md object-cover" />
@@ -197,13 +201,21 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
                     const log = daySets[s.key];
                     const last = lastTime[ex.exerciseId]?.[si];
                     return (
-                      <li key={s.key} className={`flex flex-col gap-1 rounded-md p-2 ${log?.done ? "bg-plate-green/10" : "bg-graphite/[0.03]"}`}>
+                      <li
+                        key={s.key}
+                        className={`flex flex-col gap-1 rounded-e-md border-s-4 p-2 ${SET_TYPE_EDGE[s.type]} ${log?.done ? "bg-plate-green/10" : "bg-graphite/[0.03]"}`}
+                      >
                         <div className="flex items-center gap-2">
-                          <span className="w-7 shrink-0 text-sm font-semibold text-steel">{si + 1}</span>
-                          <span className="min-w-0 flex-1 text-sm">
-                            <span className="font-semibold">{t.reps.replace("{reps}", s.reps)}</span>
-                            {s.type !== "normal" && <span className="text-steel"> · {dict.program.setTypes[s.type]}</span>}
-                            {s.weightKg !== null && <span className="text-steel"> · ~{kg(s.weightKg)}</span>}
+                          <span className="figure w-6 shrink-0 text-sm text-steel">{si + 1}</span>
+                          <span className="flex min-w-0 flex-1 flex-col">
+                            <span className="figure">{t.reps.replace("{reps}", s.reps)}</span>
+                            {(s.type !== "normal" || s.weightKg !== null) && (
+                              <span className="text-xs text-steel">
+                                {[s.type !== "normal" && dict.program.setTypes[s.type], s.weightKg !== null && `~${kg(s.weightKg)}`]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </span>
+                            )}
                           </span>
                           <input
                             type="number"
@@ -217,7 +229,7 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
                             placeholder={t.kg}
                             aria-label={`${t.weightUsed} ${si + 1}`}
                             dir="ltr"
-                            className="field w-20 px-2 py-2"
+                            className="field figure w-20 px-2 py-2"
                           />
                           <button
                             type="button"
@@ -231,7 +243,7 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
                             ✓
                           </button>
                         </div>
-                        {last != null && <p className="ps-9 text-xs text-steel">{t.lastTime.replace("{kg}", String(last))}</p>}
+                        {last != null && <p className="ps-8 text-xs text-steel">{t.lastTime.replace("{kg}", String(last))}</p>}
                       </li>
                     );
                   })}

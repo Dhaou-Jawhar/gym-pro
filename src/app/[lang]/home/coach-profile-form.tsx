@@ -65,7 +65,7 @@ export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSub
   return (
     <section className="flex flex-col gap-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">{t.formTitle}</h1>
+        <h1 className="text-3xl title">{t.formTitle}</h1>
         <p className="mt-2 text-steel">{isApproved ? t.editHint : t.formHint}</p>
       </div>
 

@@ -83,7 +83,7 @@ export function ExerciseLibrary({ uid, dict, onPick }: { uid: string; dict: Dict
       ) : (
         <>
           <p className="text-sm text-steel">{t.results.replace("{n}", String(results.length))}</p>
-          <ul className="flex flex-col divide-y divide-graphite/10 rounded-lg border border-graphite/10 bg-white">
+          <ul className="flex flex-col divide-y divide-graphite/10 surface">
             {results.slice(0, MAX_RESULTS).map((x) => {
               const body = (
                 <>
@@ -113,7 +113,7 @@ export function ExerciseLibrary({ uid, dict, onPick }: { uid: string; dict: Dict
                     <div className="flex flex-1 items-center gap-3 p-2">{body}</div>
                   )}
                   {x.link && (
-                    <a href={x.link} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-plate-blue underline-offset-4 hover:underline">
+                    <a href={x.link} target="_blank" rel="noopener noreferrer" className="link text-sm">
                       {t.open}
                     </a>
                   )}

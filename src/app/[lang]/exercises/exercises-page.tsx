@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "../auth-provider";
 import type { Dictionary } from "../dictionaries";
@@ -24,12 +23,9 @@ export function ExercisesPage({ dict }: { dict: Dictionary }) {
   if (!isCoach) return <p className="pt-6 text-steel">{dict.home.loading}</p>;
 
   return (
-    <section className="flex flex-col gap-6 pt-6">
-      <Link href={`/${lang}/home`} className="self-start text-sm font-medium text-plate-blue underline-offset-4 hover:underline">
-        {dict.studentPage.back}
-      </Link>
+    <section className="flex flex-col gap-6 pt-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold tracking-tight">{t.title}</h1>
+        <h1 className="text-3xl title">{t.title}</h1>
         {!creating && (
           <button type="button" onClick={() => setCreating(true)} className="btn-secondary">
             {t.create}

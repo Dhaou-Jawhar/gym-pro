@@ -48,7 +48,7 @@ export function CoachHome({ uid, defaultName, dict }: { uid: string; defaultName
   if (coach.status === "pending") {
     return (
       <section className="flex flex-col gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">{t.pendingTitle}</h1>
+        <h1 className="text-3xl title">{t.pendingTitle}</h1>
         <p className="text-steel">{t.pendingHint}</p>
         <button type="button" onClick={() => setEditing(true)} className="btn-secondary self-start">
           {t.edit}
@@ -60,7 +60,7 @@ export function CoachHome({ uid, defaultName, dict }: { uid: string; defaultName
   if (coach.status === "suspended") {
     return (
       <section className="flex flex-col gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">{t.suspendedTitle}</h1>
+        <h1 className="text-3xl title">{t.suspendedTitle}</h1>
         <p className="text-steel">{t.suspendedHint}</p>
       </section>
     );
@@ -74,29 +74,24 @@ export function CoachHome({ uid, defaultName, dict }: { uid: string; defaultName
 
   return (
     <section className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 rounded-lg bg-plate-blue/5 p-4">
+      <CoachStudents uid={uid} dict={dict} />
+
+      {/* Secondary: sharing and editing the coach's own profile. */}
+      <div className="mt-4 flex flex-col gap-3 rounded-xl bg-plate-blue/5 p-4">
         <h2 className="font-semibold">{t.inviteTitle}</h2>
         <p className="text-sm text-steel">{t.inviteHint}</p>
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="button" onClick={copyInvite} className="btn-primary">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <button type="button" onClick={copyInvite} className="btn-secondary">
             {copied ? t.inviteCopied : t.inviteCopy}
           </button>
-          <Link href={`/${lang}/coach/${uid}`} className="font-semibold text-plate-blue underline-offset-4 hover:underline">
+          <Link href={`/${lang}/coach/${uid}`} className="link text-sm">
             {t.viewProfile}
           </Link>
+          <button type="button" onClick={() => setEditing(true)} className="link text-sm">
+            {t.edit}
+          </button>
         </div>
       </div>
-
-      <div className="flex flex-wrap gap-2">
-        <Link href={`/${lang}/exercises`} className="btn-secondary">
-          {dict.exercises.title}
-        </Link>
-        <button type="button" onClick={() => setEditing(true)} className="btn-secondary">
-          {t.edit}
-        </button>
-      </div>
-
-      <CoachStudents uid={uid} dict={dict} />
     </section>
   );
 }

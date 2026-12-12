@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useAuth } from "../auth-provider";
 import type { Dictionary } from "../dictionaries";
@@ -32,15 +31,10 @@ export function Home({ dict }: { dict: Dictionary }) {
 
   const { role, displayName } = auth.profile;
   return (
-    <section className="flex flex-col gap-6 pt-6">
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-steel">
-          {t.hello} {displayName}
-        </p>
-        <Link href={`/${lang}/settings`} className="text-sm font-medium text-plate-blue underline-offset-4 hover:underline">
-          {dict.nav.settings}
-        </Link>
-      </div>
+    <section className="flex flex-col gap-6 pt-2">
+      <p className="text-steel">
+        {t.hello} {displayName}
+      </p>
       {role === "coach" ? (
         <CoachHome uid={auth.user.uid} defaultName={displayName} dict={dict} />
       ) : role === "admin" ? (
