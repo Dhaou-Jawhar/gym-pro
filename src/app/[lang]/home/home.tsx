@@ -7,7 +7,7 @@ import { useAuth } from "../auth-provider";
 import type { Dictionary } from "../dictionaries";
 import { AdminHome } from "./admin-home";
 import { CoachHome } from "./coach-home";
-import { Directory } from "./directory";
+import { StudentHome } from "./student-home";
 
 export function Home({ dict }: { dict: Dictionary }) {
   const t = dict.home;
@@ -18,6 +18,14 @@ export function Home({ dict }: { dict: Dictionary }) {
   useEffect(() => {
     if (auth.status === "signedOut") router.replace(`/${lang}/login`);
     if (auth.status === "signedIn" && !auth.profile) router.replace(`/${lang}/role`);
+    // Set when a signed-out visitor taps "join" on a coach's profile.
+    if (auth.status === "signedIn" && auth.profile?.role === "student") {
+      try {
+        const returnTo = localStorage.getItem("returnTo");
+        localStorage.removeItem("returnTo");
+        if (returnTo?.startsWith("/") && !returnTo.startsWith("//")) router.replace(returnTo);
+      } catch {}
+    }
   }, [auth, lang, router]);
 
   if (auth.status !== "signedIn" || !auth.profile) return <p className="pt-6 text-steel">{t.loading}</p>;
@@ -38,7 +46,7 @@ export function Home({ dict }: { dict: Dictionary }) {
       ) : role === "admin" ? (
         <AdminHome dict={dict} />
       ) : (
-        <Directory dict={dict} />
+        <StudentHome uid={auth.user.uid} dict={dict} />
       )}
     </section>
   );

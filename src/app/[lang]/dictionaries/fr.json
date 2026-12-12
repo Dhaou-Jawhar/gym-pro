@@ -63,7 +63,59 @@
   "coachPage": {
     "back": "Tous les coachs",
     "about": "Présentation",
-    "notFound": "Ce coach n'existe pas ou n'est plus disponible."
+    "notFound": "Ce coach n'existe pas ou n'est plus disponible.",
+    "join": "Demander à rejoindre",
+    "joinSignedOut": "Rejoindre ce coach",
+    "hasRequest": "Tu as déjà une demande en cours. Annule-la depuis ton accueil pour en envoyer une autre.",
+    "hasCoach": "Tu as déjà un coach."
+  },
+  "intake": {
+    "title": "Rejoindre",
+    "hint": "Ces informations aident ton coach à préparer ton programme. Il les verra avec ta demande.",
+    "aboutYou": "Toi",
+    "gender": "Sexe",
+    "male": "Homme",
+    "female": "Femme",
+    "age": "Âge",
+    "height": "Taille (cm)",
+    "inbody": "Résultats InBody",
+    "weight": "Poids (kg)",
+    "bodyFat": "Masse grasse (%)",
+    "muscle": "Masse musculaire squelettique (kg)",
+    "bmiNote": "L'IMC est calculé automatiquement à partir de ton poids et de ta taille.",
+    "printout": "Photo du ticket InBody (facultatif)",
+    "printoutAdd": "Ajouter une photo",
+    "printoutChange": "Changer la photo",
+    "goals": "Objectif",
+    "goal": "Objectif principal",
+    "goalOptions": {
+      "loseFat": "Perdre du gras",
+      "buildMuscle": "Prendre du muscle",
+      "strength": "Gagner en force",
+      "fitness": "Remise en forme"
+    },
+    "targetWeight": "Poids visé en kg (facultatif)",
+    "notes": "Autre chose à dire à ton coach ? (facultatif)",
+    "training": "Entraînement",
+    "experience": "Niveau",
+    "levels": {
+      "beginner": "Débutant",
+      "intermediate": "Intermédiaire",
+      "advanced": "Avancé"
+    },
+    "days": "Jours d'entraînement par semaine",
+    "injuries": "Blessures ou limitations",
+    "injuriesHint": "Écris « aucune » si tu n'en as pas.",
+    "submit": "Envoyer ma demande",
+    "error": "Impossible d'envoyer ta demande. Vérifie les champs et réessaie."
+  },
+  "student": {
+    "pendingTitle": "Demande envoyée",
+    "pendingHint": "{coach} va étudier ta demande. Sa réponse s'affichera ici.",
+    "cancel": "Annuler ma demande",
+    "cancelError": "Impossible d'annuler la demande. Réessaie.",
+    "activeTitle": "Ton coach",
+    "activeHint": "Ton programme apparaîtra ici dès que {coach} l'aura publié."
   },
   "coach": {
     "formTitle": "Ton profil de coach",

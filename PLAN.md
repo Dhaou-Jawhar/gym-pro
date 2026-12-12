@@ -21,15 +21,12 @@ set by hand in the Firestore console, no i18n library (`/[lang]` + JSON dictiona
 
 ---
 
-## Next
+- [x] **4. Join request + intake form** — "Request to join" on the coach profile (signed-out visitors
+      sign up and come back), intake form → `relationships/{id}` pending + dated `bodyMetrics` entry,
+      BMI computed from weight/height. One coach at a time enforced in rules (latest request must be
+      closed). Student home shows the pending request with cancel. `npm run test:rules` covers it.
 
-### 4. Join request + intake form
-A student asks to join one coach.
-- "Request to join" opens the intake form (basics, InBody, goals, training context, optional InBody photo).
-- Creates `relationships/{id}` = pending and stores the InBody values as a dated `bodyMetrics` entry.
-- **One coach only:** `students/{uid}.currentRelationshipId` must be empty; enforced in Firestore rules, not just the UI.
-- Student home while pending: "Waiting for Coach X" + cancel request.
-- **Done when:** a second request is refused by the rules; cancelling frees the student.
+## Next
 
 ### 5. Coach accepts students + payment tracking
 - Coach home: "Requests" tab with badge → view intake → Accept / Decline (optional reason).

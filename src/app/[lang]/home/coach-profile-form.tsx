@@ -5,7 +5,8 @@ import Image from "next/image";
 import { doc, serverTimestamp, writeBatch } from "firebase/firestore";
 import { firebase } from "@/lib/firebase";
 import type { Dictionary } from "../dictionaries";
-import { SPECIALTIES, resizePhoto, type Coach, type CoachPrivate } from "./coach";
+import { resizePhoto } from "@/lib/image";
+import { SPECIALTIES, type Coach, type CoachPrivate } from "./coach";
 
 type Props = {
   uid: string;

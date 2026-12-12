@@ -7,7 +7,9 @@ import { useParams } from "next/navigation";
 import { doc, getDoc } from "firebase/firestore";
 import { firebase } from "@/lib/firebase";
 import type { Dictionary } from "../../dictionaries";
+import { useAuth } from "../../auth-provider";
 import type { Coach } from "../../home/coach";
+import { isOpen, useCurrentRelationship } from "../../home/relationship";
 
 // Public page (no sign-in needed): it is also the coach's invite link.
 export function CoachProfile({ dict }: { dict: Dictionary }) {
@@ -56,6 +58,8 @@ export function CoachProfile({ dict }: { dict: Dictionary }) {
         </p>
       </section>
 
+      <JoinAction dict={dict} lang={lang} coachId={uid} />
+
       {coach.socialLink && (
         <a
           href={coach.socialLink}
@@ -68,5 +72,38 @@ export function CoachProfile({ dict }: { dict: Dictionary }) {
         </a>
       )}
     </article>
+  );
+}
+
+function JoinAction({ dict, lang, coachId }: { dict: Dictionary; lang: string; coachId: string }) {
+  const t = dict.coachPage;
+  const auth = useAuth();
+  const isStudent = auth.status === "signedIn" && auth.profile?.role === "student";
+  const current = useCurrentRelationship(isStudent ? auth.user.uid : null);
+
+  if (auth.status === "signedOut") {
+    return (
+      <Link
+        href={`/${lang}/signup`}
+        // Home sends the new student back here once they have picked their role.
+        onClick={() => {
+          try {
+            localStorage.setItem("returnTo", `/${lang}/coach/${coachId}`);
+          } catch {}
+        }}
+        className="btn-primary"
+      >
+        {t.joinSignedOut}
+      </Link>
+    );
+  }
+  if (!isStudent || current === undefined) return null;
+  if (isOpen(current?.data)) {
+    return <p className="rounded-md bg-graphite/5 px-4 py-3 text-steel">{current!.data.status === "pending" ? t.hasRequest : t.hasCoach}</p>;
+  }
+  return (
+    <Link href={`/${lang}/coach/${coachId}/join`} className="btn-primary">
+      {t.join}
+    </Link>
   );
 }

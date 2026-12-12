@@ -70,6 +70,92 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/coaches/$(uid)).data.status == 'pending';
     }
 
+    function relationshipPath(id) {
+      return /databases/$(database)/documents/relationships/$(id);
+    }
+
+    // One coach at a time: currentRelationshipId points at the student's latest request.
+    match /students/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      // Free when there is no request yet or the latest one is closed.
+      function isFree() {
+        return resource == null
+          || get(relationshipPath(resource.data.currentRelationshipId)).data.status in ['declined', 'cancelled', 'ended'];
+      }
+      // Coach of the student's latest relationship (used to share intake data with them).
+      function isCoach() {
+        return request.auth != null
+          && get(relationshipPath(get(/databases/$(database)/documents/students/$(uid)).data.currentRelationshipId)).data.coachId == request.auth.uid;
+      }
+
+      allow read: if isOwner();
+      // Can only point at a relationship created in this same batch, and only when free.
+      allow create, update: if isOwner() && role() == 'student' && isFree()
+        && request.resource.data.keys().hasOnly(['currentRelationshipId'])
+        && !exists(relationshipPath(request.resource.data.currentRelationshipId))
+        && getAfter(relationshipPath(request.resource.data.currentRelationshipId)).data.studentId == uid;
+
+      match /bodyMetrics/{id} {
+        function validPositive(v, max) {
+          return v is number && v > 0 && v <= max;
+        }
+
+        allow read: if isOwner() || isCoach();
+        allow create: if isOwner()
+          && request.resource.data.keys().hasOnly(['date', 'weightKg', 'bodyFatPct', 'skeletalMuscleKg', 'bmi', 'printout'])
+          && request.resource.data.date == request.time
+          && validPositive(request.resource.data.weightKg, 400)
+          && validPositive(request.resource.data.bodyFatPct, 80)
+          && validPositive(request.resource.data.skeletalMuscleKg, 150)
+          && validPositive(request.resource.data.bmi, 100)
+          && request.resource.data.printout is string
+          && (request.resource.data.printout == ''
+              || (request.resource.data.printout.size() < 700000
+                  && request.resource.data.printout.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')));
+      }
+    }
+
+    match /relationships/{id} {
+      function validIntake(i) {
+        return i.keys().hasOnly(['age', 'gender', 'heightCm', 'goal', 'targetWeightKg', 'notes', 'experience', 'daysPerWeek', 'injuries'])
+          && i.age is int && i.age >= 12 && i.age <= 100
+          && i.gender in ['male', 'female']
+          && i.heightCm is number && i.heightCm >= 100 && i.heightCm <= 250
+          && i.goal in ['loseFat', 'buildMuscle', 'strength', 'fitness']
+          && (i.targetWeightKg == null || (i.targetWeightKg is number && i.targetWeightKg > 0 && i.targetWeightKg <= 400))
+          && i.notes is string && i.notes.size() <= 1000
+          && i.experience in ['beginner', 'intermediate', 'advanced']
+          && i.daysPerWeek is int && i.daysPerWeek >= 1 && i.daysPerWeek <= 7
+          && i.injuries is string && i.injuries.size() >= 1 && i.injuries.size() <= 500;
+      }
+
+      allow read: if request.auth != null
+        && (resource.data.studentId == request.auth.uid || resource.data.coachId == request.auth.uid);
+
+      // A join request: only to an approved coach, and only together with the students/{uid}
+      // pointer (whose rule enforces "one coach at a time").
+      allow create: if request.auth != null && role() == 'student'
+        && request.resource.data.keys().hasOnly(['coachId', 'studentId', 'coachName', 'studentName', 'studentPhotoURL',
+                                                 'status', 'intake', 'bodyMetricId', 'requestedAt'])
+        && request.resource.data.studentId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.requestedAt == request.time
+        && get(/databases/$(database)/documents/coaches/$(request.resource.data.coachId)).data.status == 'approved'
+        && request.resource.data.studentName is string && request.resource.data.studentName.size() <= 60
+        && request.resource.data.coachName is string && request.resource.data.coachName.size() <= 60
+        && validIntake(request.resource.data.intake)
+        && getAfter(/databases/$(database)/documents/students/$(request.auth.uid)).data.currentRelationshipId == id
+        && existsAfter(/databases/$(database)/documents/students/$(request.auth.uid)/bodyMetrics/$(request.resource.data.bodyMetricId));
+
+      // The student can withdraw a request that is still pending.
+      allow update: if request.auth != null && resource.data.studentId == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'cancelled';
+    }
+
     // Holds only the uid (never the email). Single reads let sign-up check availability; no listing.
     match /usernames/{name} {
       allow get: if true;

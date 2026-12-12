@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-gym \"node --test tests/rules.test.mjs\""
   },
   "dependencies": {
     "firebase": "^13.5.0",
