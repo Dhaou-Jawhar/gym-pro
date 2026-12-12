@@ -1,7 +1,8 @@
 {
   "nav": {
     "switchLang": "العربية",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "offline": "Pas de connexion. Tes modifications seront enregistrées au retour du réseau, garde l'app ouverte."
   },
   "landing": {
     "title": "Ton coach. Ton programme. Chaque semaine.",
@@ -277,6 +278,9 @@
     "certificate": "Lien vers ton diplôme ou certificat (facultatif)",
     "certificateHint": "Google Drive, Dropbox… Un diplôme accélère la validation.",
     "submit": "Envoyer pour validation",
+    "saveChanges": "Enregistrer",
+    "editHint": "Tes modifications sont visibles tout de suite par les élèves.",
+    "priceReviewHint": "Changer le prix renvoie ton profil en validation : il disparaît de la liste jusqu'à son approbation.",
     "saveError": "Impossible d'envoyer ton profil. Vérifie les champs et réessaie.",
     "pendingTitle": "Profil en cours de validation",
     "pendingHint": "Notre équipe vérifie ton profil. Tu auras accès à toutes les fonctionnalités dès sa validation.",

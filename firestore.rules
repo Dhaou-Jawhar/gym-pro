@@ -31,8 +31,8 @@ service cloud.firestore {
       function isOwner() {
         return request.auth != null && request.auth.uid == uid;
       }
-      // The coach only ever writes a full profile with status 'pending' (submit / resubmit).
-      function validSubmission() {
+      // The coach always writes the full profile (submit, resubmit or edit).
+      function validProfile() {
         let d = request.resource.data;
         return d.keys().hasOnly(['displayName', 'photo', 'bio', 'specialties', 'priceTND', 'socialLink', 'status', 'submittedAt'])
           && d.displayName is string && d.displayName.size() >= 2 && d.displayName.size() <= 60
@@ -42,13 +42,18 @@ service cloud.firestore {
           && d.specialties.hasOnly(['bodybuilding', 'weightLoss', 'strength', 'fitness', 'conditioning'])
           && d.priceTND is number && d.priceTND > 0 && d.priceTND <= 10000
           && optionalLink(d.socialLink)
-          && d.status == 'pending' && d.submittedAt == request.time;
+          && d.submittedAt == request.time;
+      }
+      function goesTo(status) {
+        return request.resource.data.status == status;
       }
 
       allow read: if isOwner() || isAdmin() || resource.data.status == 'approved';
-      allow create: if isOwner() && role() == 'coach' && validSubmission();
-      // shortcut: approved coaches can't edit their profile yet; decide re-review rules in Part 9 (polish).
-      allow update: if (isOwner() && resource.data.status in ['pending', 'rejected'] && validSubmission())
+      allow create: if isOwner() && role() == 'coach' && validProfile() && goesTo('pending');
+      allow update: if (isOwner() && resource.data.status in ['pending', 'rejected'] && validProfile() && goesTo('pending'))
+        // Approved coaches edit live, but a new price goes back to review.
+        || (isOwner() && resource.data.status == 'approved' && validProfile()
+            && (goesTo('pending') || (goesTo('approved') && request.resource.data.priceTND == resource.data.priceTND)))
         || (isAdmin()
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'rejectionReason', 'reviewedAt'])
             && request.resource.data.status in ['approved', 'rejected', 'suspended']);
@@ -61,13 +66,13 @@ service cloud.firestore {
       }
 
       allow read: if isOwner() || isAdmin();
-      // Only written in the same batch as a (re)submission, so it is always reviewed with the profile.
+      // Only written in the same batch as a profile write (its submittedAt is this request's time).
       allow create, update: if isOwner() && role() == 'coach'
         && request.resource.data.keys().hasOnly(['phone', 'certificateLink'])
         && request.resource.data.phone is string
         && request.resource.data.phone.size() >= 8 && request.resource.data.phone.size() <= 20
         && optionalLink(request.resource.data.certificateLink)
-        && getAfter(/databases/$(database)/documents/coaches/$(uid)).data.status == 'pending';
+        && getAfter(/databases/$(database)/documents/coaches/$(uid)).data.submittedAt == request.time;
     }
 
     function relationshipPath(id) {

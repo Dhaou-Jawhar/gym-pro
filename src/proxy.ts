@@ -16,6 +16,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals, API routes and files with an extension (icon.svg, manifest.webmanifest...).
-  matcher: ["/((?!_next|api/|.*\\..*).*)"],
+  // Skip Next internals, API routes, generated icons and files with an extension (icon.svg, manifest.webmanifest...).
+  matcher: ["/((?!_next|api/|apple-icon|.*\\..*).*)"],
 };

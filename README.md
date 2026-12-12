@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gym Pro
 
-## Getting Started
+Coaching app for Tunisia: students find a coach and join them, coaches build weekly programs,
+students log their weights at the gym. French and Arabic (RTL), installable on phones (PWA).
 
-First, run the development server:
+- What the app does and why: [SPEC.md](SPEC.md)
+- What's built and what's next: [PLAN.md](PLAN.md)
+
+## Stack
+
+Next.js 16 (App Router, Cache Components) · Tailwind CSS 4 · Firebase Auth + Firestore · no other runtime services.
+
+## Setup
+
+1. **Install**
+
+   ```bash
+   npm install
+   ```
+
+2. **Firebase project** (console.firebase.google.com)
+   - Authentication → enable **Email/Password** and **Google**.
+   - Firestore → create the database.
+   - Project settings → Your apps → add a **Web app** (gives the `NEXT_PUBLIC_*` values).
+   - Project settings → Service accounts → **Generate new private key** (needed for username login only).
+
+3. **Environment**: copy `.env.example` to `.env.local` and fill it in. Keep the private key in double quotes, `\n` included.
+
+4. **Security rules**: edit `.firebaserc` if your project id differs, then:
+
+   ```bash
+   npx firebase deploy --only firestore:rules
+   ```
+
+5. **Run**
+
+   ```bash
+   npm run dev
+   ```
+
+## Admin
+
+There is no admin sign-up. In the Firestore console, set `role` to `admin` (lowercase) on your own
+`users/{uid}` document. Your home page then shows coach profiles to approve, reject or suspend.
+
+## Tests
+
+Firestore rules are tested against the emulator (needs Java 11+, 21+ soon):
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run test:rules
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+On Windows the emulator's Java process can stay running afterwards; stop it if the next run says the port is taken.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploying
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Any Next.js host works (Vercel is the simplest). Set the same variables as `.env.local` on the host,
+and add the site's domain in Firebase → Authentication → Settings → Authorized domains.

@@ -204,6 +204,41 @@ test("a coach's custom exercises are private to them", async () => {
   await assert.rejects(setDoc(doc(collection(c1, "customExercises")), { ...exercise, link: "javascript:alert(1)" }), /permission/i);
 });
 
+// Part 9: approved coaches edit their profile.
+
+test("approved coaches edit live, but a new price goes back to review", async () => {
+  await seed("users/c5", { role: "coach" });
+  await seed("users/a1", { role: "admin" });
+  const c5 = as("c5");
+  const admin = as("a1");
+  const profile = {
+    displayName: "Coach Five",
+    photo: "data:image/jpeg;base64,AAAA",
+    bio: "Twenty characters or more of bio.",
+    specialties: ["strength"],
+    priceTND: 100,
+    socialLink: "",
+    status: "pending",
+    submittedAt: serverTimestamp(),
+  };
+  const submit = (fields, details) => {
+    const batch = writeBatch(c5);
+    batch.set(doc(c5, "coaches", "c5"), { ...profile, ...fields, submittedAt: serverTimestamp() });
+    if (details) batch.set(doc(c5, "coachPrivate", "c5"), details);
+    return batch.commit();
+  };
+
+  await submit({}, { phone: "12345678", certificateLink: "" });
+  await updateDoc(doc(admin, "coaches", "c5"), { status: "approved", reviewedAt: serverTimestamp() });
+
+  await submit({ status: "approved", bio: "A new bio, still long enough." });
+  await assert.rejects(submit({ status: "approved", priceTND: 150 }), /permission/i);
+  await submit({ status: "pending", priceTND: 150 });
+
+  // Private details only change together with a profile write.
+  await assert.rejects(setDoc(doc(c5, "coachPrivate", "c5"), { phone: "87654321", certificateLink: "" }), /permission/i);
+});
+
 test("a suspended coach cannot accept requests", async () => {
   const { relId } = await requestJoin(s2, "s2", "c2");
   await seed("coaches/c2", { status: "suspended" });

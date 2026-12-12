@@ -6,6 +6,7 @@ import { lang } from "next/root-params";
 import "../globals.css";
 import { AuthProvider } from "./auth-provider";
 import { LangSwitch } from "./lang-switch";
+import { OfflineBanner } from "./offline-banner";
 import { getDictionary, locales } from "./dictionaries";
 
 const readex = Readex_Pro({ subsets: ["latin", "arabic"], variable: "--font-readex" });
@@ -30,6 +31,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} className={`${readex.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
+        <OfflineBanner message={dict.nav.offline} />
         <AuthProvider>
           <header className="mx-auto flex w-full max-w-xl items-center justify-between px-4 py-4">
             <Link href={`/${locale}`} className="text-lg font-bold tracking-tight">

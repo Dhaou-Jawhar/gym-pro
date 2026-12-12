@@ -40,6 +40,7 @@ export function CoachHome({ uid, defaultName, dict }: { uid: string; defaultName
         defaultName={defaultName}
         dict={dict}
         onSubmitted={() => setEditing(false)}
+        onCancel={editing ? () => setEditing(false) : undefined}
       />
     );
   }
@@ -86,9 +87,14 @@ export function CoachHome({ uid, defaultName, dict }: { uid: string; defaultName
         </div>
       </div>
 
-      <Link href={`/${lang}/exercises`} className="btn-secondary self-start">
-        {dict.exercises.title}
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link href={`/${lang}/exercises`} className="btn-secondary">
+          {dict.exercises.title}
+        </Link>
+        <button type="button" onClick={() => setEditing(true)} className="btn-secondary">
+          {t.edit}
+        </button>
+      </div>
 
       <CoachStudents uid={uid} dict={dict} />
     </section>

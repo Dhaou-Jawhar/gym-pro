@@ -15,10 +15,12 @@ type Props = {
   defaultName: string;
   dict: Dictionary;
   onSubmitted: () => void;
+  onCancel?: () => void;
 };
 
-export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSubmitted }: Props) {
+export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSubmitted, onCancel }: Props) {
   const t = dict.coach;
+  const isApproved = coach?.status === "approved";
   const [photo, setPhoto] = useState(coach?.photo ?? "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -34,6 +36,9 @@ export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSub
     setError(null);
     setBusy(true);
     try {
+      const priceTND = Number(value("priceTND"));
+      // Approved coaches edit live; a new price goes back to review (the rules enforce the same).
+      const status = coach?.status === "approved" && priceTND === coach.priceTND ? "approved" : "pending";
       const { db } = firebase();
       const batch = writeBatch(db);
       // Full overwrite on purpose: resubmitting clears the previous rejection reason.
@@ -42,9 +47,9 @@ export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSub
         photo,
         bio: value("bio"),
         specialties,
-        priceTND: Number(value("priceTND")),
+        priceTND,
         socialLink: value("socialLink"),
-        status: "pending",
+        status,
         submittedAt: serverTimestamp(),
       });
       batch.set(doc(db, "coachPrivate", uid), { phone: value("phone"), certificateLink: value("certificateLink") });
@@ -61,7 +66,7 @@ export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSub
     <section className="flex flex-col gap-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">{t.formTitle}</h1>
-        <p className="mt-2 text-steel">{t.formHint}</p>
+        <p className="mt-2 text-steel">{isApproved ? t.editHint : t.formHint}</p>
       </div>
 
       {coach?.status === "rejected" && (
@@ -131,6 +136,7 @@ export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSub
         <label className="flex flex-col gap-1.5 font-medium">
           {t.price}
           <input name="priceTND" type="number" required min={1} max={10000} step={1} defaultValue={coach?.priceTND} dir="ltr" className="field" />
+          {isApproved && <span className="text-sm font-normal text-steel">{t.priceReviewHint}</span>}
         </label>
 
         <label className="flex flex-col gap-1.5 font-medium">
@@ -156,9 +162,16 @@ export function CoachProfileForm({ uid, coach, details, defaultName, dict, onSub
           </p>
         )}
 
-        <button type="submit" disabled={busy} className="btn-primary">
-          {t.submit}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" disabled={busy} className="btn-primary">
+            {isApproved ? t.saveChanges : t.submit}
+          </button>
+          {onCancel && (
+            <button type="button" onClick={onCancel} className="btn-secondary">
+              {dict.exercises.cancel}
+            </button>
+          )}
+        </div>
       </form>
     </section>
   );
