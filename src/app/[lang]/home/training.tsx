@@ -8,6 +8,7 @@ import { firebase } from "@/lib/firebase";
 import type { Dictionary } from "../dictionaries";
 import { SET_TYPE_EDGE, addDays, formatDay, mondayOf, type DayLog, type Program } from "../program/program";
 import { Brackets } from "../brackets";
+import { gifOf } from "../exercises/exercises";
 import { BarbellProgress } from "./barbell-progress";
 
 type Week = Program & { id: string };
@@ -24,6 +25,7 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
   // exerciseId -> weights by set index, from the week before the one shown (tagged with that week's id).
   const [lastTimeData, setLastTimeData] = useState<{ weekId: string; byExercise: Record<string, (number | null)[]> } | null>(null);
   const [error, setError] = useState(false);
+  const [openGif, setOpenGif] = useState<string | null>(null); // exercise key
 
   useEffect(
     () =>
@@ -182,7 +184,21 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
             {day.exercises.map((ex) => (
               <li key={ex.key} className="flex flex-col gap-3 surface p-3">
                 <div className="flex items-center gap-3">
-                  {ex.image ? (
+                  {gifOf(ex.image) ? (
+                    // Tap the thumbnail to see the movement; the GIF (~300 KB) loads only then.
+                    <button
+                      type="button"
+                      aria-expanded={openGif === ex.key}
+                      aria-label={t.showMovement.replace("{name}", ex.name)}
+                      onClick={() => setOpenGif(openGif === ex.key ? null : ex.key)}
+                      className="relative shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-brand"
+                    >
+                      <Image src={ex.image!} alt="" width={56} height={56} unoptimized className="size-14 rounded-md bg-white object-cover" />
+                      <span aria-hidden className="absolute -end-1 -bottom-1 grid size-5 place-items-center rounded-full bg-brand text-[9px] text-night">
+                        {openGif === ex.key ? "✕" : "▶"}
+                      </span>
+                    </button>
+                  ) : ex.image ? (
                     <Image src={ex.image} alt="" width={56} height={56} unoptimized className="size-14 shrink-0 rounded-md object-cover" />
                   ) : (
                     <span className="size-14 shrink-0 rounded-md bg-fg/5" />
@@ -198,6 +214,9 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
                     )}
                   </div>
                 </div>
+                {openGif === ex.key && (
+                  <Image src={gifOf(ex.image)!} alt={ex.name} width={360} height={360} unoptimized className="mx-auto w-full max-w-xs rounded-lg bg-white" />
+                )}
 
                 <ul className="flex flex-col gap-2">
                   {ex.sets.map((s, si) => {

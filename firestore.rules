@@ -271,9 +271,9 @@ service cloud.firestore {
         && request.resource.data.coachId == request.auth.uid
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80
-        && request.resource.data.muscle in ['chest', 'shoulders', 'biceps', 'triceps', 'forearms', 'lats', 'middle back',
-                                            'lower back', 'traps', 'neck', 'abdominals', 'quadriceps', 'hamstrings',
-                                            'glutes', 'calves', 'adductors', 'abductors']
+        && request.resource.data.muscle in ['pectorals', 'delts', 'biceps', 'triceps', 'forearms', 'lats', 'upper-back',
+                                            'traps', 'levator-scapulae', 'serratus-anterior', 'spine', 'abs', 'quads',
+                                            'hamstrings', 'glutes', 'calves', 'adductors', 'abductors', 'cardio']
         && optionalLink(request.resource.data.link)
         && request.resource.data.createdAt == request.time;
     }

@@ -1,24 +1,24 @@
-// Library: src/data/exercises.json, trimmed from free-exercise-db (Unlicense) at this commit.
-const CDN = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@c8b21064cd8f2f36263125e21edb98eab00286b6/exercises";
+// Library: src/data/exercises.json, trimmed from ExerciseGymGifsDB v1.2.0 at this commit.
+// That repo has no license: the owner accepted the risk; settle it before launch.
+const CDN = "https://cdn.jsdelivr.net/gh/JahelCuadrado/ExerciseGymGifsDB@8dde910c53aa7a9274e007079bb443cca8fd3c4a";
 
 export const MUSCLES = [
-  "chest", "shoulders", "biceps", "triceps", "forearms", "lats", "middle back", "lower back", "traps", "neck",
-  "abdominals", "quadriceps", "hamstrings", "glutes", "calves", "adductors", "abductors",
+  "pectorals", "delts", "biceps", "triceps", "forearms", "lats", "upper-back", "traps", "levator-scapulae",
+  "serratus-anterior", "spine", "abs", "quads", "hamstrings", "glutes", "calves", "adductors", "abductors", "cardio",
 ] as const;
 export const EQUIPMENT = [
-  "barbell", "dumbbell", "machine", "cable", "body only", "kettlebells", "bands", "e-z curl bar",
-  "medicine ball", "exercise ball", "foam roll", "other",
+  "barbell", "dumbbell", "machine", "lever", "smith", "cable", "bodyweight", "kettlebell", "band", "ez-bar", "sled", "other",
 ] as const;
 
 export type Muscle = (typeof MUSCLES)[number];
 export type Equipment = (typeof EQUIPMENT)[number];
 
 export type Exercise = {
-  id: string; // library id, or "custom:{docId}" for a coach's own exercise
+  id: string; // library id ("biceps/barbell-curl"), or "custom:{docId}" for a coach's own exercise
   name: string;
   muscle: Muscle;
   equipment: Equipment;
-  image: string | null;
+  image: string | null; // small still thumbnail; gifOf() gives the animation
   link?: string; // custom exercises: optional image/video link
 };
 
@@ -27,11 +27,12 @@ export type CustomExercise = { coachId: string; name: string; muscle: Muscle; li
 
 // Separate chunk, loaded only when a library opens.
 export async function loadLibrary(): Promise<Exercise[]> {
-  const rows: { id: string; name: string; muscle: Muscle; equipment: Equipment; image: string | null }[] = (
-    await import("@/data/exercises.json")
-  ).default as never;
-  return rows.map((r) => ({ ...r, image: r.image && `${CDN}/${r.image}` }));
+  const rows: { id: string; name: string; muscle: Muscle; equipment: Equipment }[] = (await import("@/data/exercises.json")).default as never;
+  return rows.map((r) => ({ ...r, image: `${CDN}/${r.id}.thumb.webp` }));
 }
+
+// The animated GIF behind a library thumbnail; null for older programs' photos and custom exercises.
+export const gifOf = (image: string | null) => (image?.startsWith(CDN) ? image.replace(/\.thumb\.webp$/, ".gif") : null);
 
 // Every typed word must appear in the name, in any order.
 export function matches(exercise: Exercise, query: string, muscle: string, equipment: string) {

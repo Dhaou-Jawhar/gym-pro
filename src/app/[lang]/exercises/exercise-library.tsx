@@ -97,7 +97,8 @@ export function ExerciseLibrary({ uid, dict, onPick }: { uid: string; dict: Dict
                       {x.name}
                     </span>
                     <span className="block text-sm text-muted">
-                      {dict.muscles[x.muscle]}
+                      {/* Custom exercises saved before the library switch keep their old muscle name. */}
+                      {dict.muscles[x.muscle] ?? x.muscle}
                       {x.id.startsWith("custom:") ? ` · ${t.custom}` : ` · ${dict.equipment[x.equipment]}`}
                     </span>
                   </span>
