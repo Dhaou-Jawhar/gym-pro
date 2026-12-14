@@ -286,3 +286,37 @@ test("a suspended coach cannot accept requests", async () => {
   const accept = { status: "active", acceptedAt: serverTimestamp(), paidUntil: inDays(30) };
   await assert.rejects(updateDoc(doc(c2, "relationships", relId), accept), /permission/i);
 });
+
+// Meals.
+
+test("approved coaches share meals signed with their name; anyone signed in reads them", async () => {
+  await seed("coaches/c4", { status: "approved", displayName: "Coach Four" });
+  const c4 = as("c4");
+  const meal = {
+    coachId: "c4",
+    coachName: "Coach Four",
+    title: "Omelette",
+    photo: "data:image/jpeg;base64,AAAA",
+    recipe: "3 oeufs",
+    calories: 300,
+    proteinG: 20,
+    mealType: "breakfast",
+    timing: "post",
+    createdAt: serverTimestamp(),
+  };
+  const ref = doc(collection(c4, "meals"));
+  await setDoc(ref, meal);
+  await getDoc(doc(s1, "meals", ref.id));
+  await assert.rejects(setDoc(doc(collection(c4, "meals")), { ...meal, coachName: "Someone else" }), /permission/i);
+  await assert.rejects(setDoc(doc(collection(c4, "meals")), { ...meal, calories: 12.5 }), /permission/i);
+  await assert.rejects(setDoc(doc(collection(s1, "meals")), { ...meal, coachId: "s1" }), /permission/i);
+  await assert.rejects(setDoc(doc(collection(c2, "meals")), { ...meal, coachId: "c2" }), /permission/i); // c2 is suspended
+  await assert.rejects(deleteDoc(doc(c1, "meals", ref.id)), /permission/i);
+
+  // Favorites are private to the student.
+  await setDoc(doc(s1, "users", "s1", "favoriteMeals", ref.id), { createdAt: serverTimestamp() });
+  await getDocs(collection(s1, "users", "s1", "favoriteMeals"));
+  await assert.rejects(getDocs(collection(s2, "users", "s1", "favoriteMeals")), /permission/i);
+  await deleteDoc(doc(s1, "users", "s1", "favoriteMeals", ref.id));
+  await deleteDoc(ref);
+});

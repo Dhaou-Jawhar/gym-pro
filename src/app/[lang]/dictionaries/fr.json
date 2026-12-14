@@ -8,7 +8,8 @@
     "offline": "Pas de connexion. Tes modifications seront enregistrées au retour du réseau, garde l'app ouverte.",
     "profile": "Profil",
     "logout": "Se déconnecter",
-    "progress": "Progrès"
+    "progress": "Progrès",
+    "meals": "Repas"
   },
   "landing": {
     "title": "Ton coach. Ton programme.",
@@ -447,5 +448,54 @@
     "showAll": "Tout voir ({n})",
     "showLess": "Réduire",
     "noDataRange": "Rien d’enregistré sur cette période."
+  },
+  "meals": {
+    "title": "Repas",
+    "add": "Ajouter un repas",
+    "photo": "Ajouter une photo",
+    "photoChange": "Changer la photo",
+    "photoRequired": "Ajoute une photo du repas.",
+    "name": "Nom du repas",
+    "calories": "Calories (kcal)",
+    "protein": "Protéines (g)",
+    "type": "Repas de la journée",
+    "timing": "Entraînement",
+    "choose": "Choisir",
+    "types": {
+      "breakfast": "Petit-déjeuner",
+      "lunch": "Déjeuner",
+      "dinner": "Dîner",
+      "snack": "Collation"
+    },
+    "timings": {
+      "pre": "Avant l'entraînement",
+      "post": "Après l'entraînement",
+      "any": "Avant ou après"
+    },
+    "recipe": "Recette",
+    "recipeHint": "Ingrédients et quantités, puis les étapes.",
+    "allTypes": "Tous les repas",
+    "allTimings": "Avant et après",
+    "sort": "Trier",
+    "sorts": {
+      "newest": "Plus récents",
+      "protein": "Plus de protéines",
+      "calories": "Moins de calories"
+    },
+    "favoritesOnly": "Mes favoris seulement",
+    "favorite": "Ajouter aux favoris",
+    "unfavorite": "Retirer des favoris",
+    "by": "Par {name}",
+    "kcal": "{n} kcal",
+    "proteinG": "{n} g de protéines",
+    "showRecipe": "Voir la recette",
+    "empty": "Aucun repas pour l'instant.",
+    "emptyFilters": "Aucun repas ne correspond à ces filtres.",
+    "notApproved": "Tu pourras partager des repas une fois ton profil coach validé.",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer « {name} » ?",
+    "saveError": "Impossible d'enregistrer le repas. Vérifie les champs et réessaie."
   }
 }

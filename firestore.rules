@@ -21,6 +21,13 @@ service cloud.firestore {
       allow create: if isOwner() && validShape() && request.resource.data.role in ['coach', 'student'];
       // Role is permanent once chosen.
       allow update: if isOwner() && validShape() && validProfile() && request.resource.data.role == resource.data.role;
+
+      // Meals the user saved; the doc id is the meal id.
+      match /favoriteMeals/{mealId} {
+        allow read, delete: if isOwner();
+        allow create: if isOwner() && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time;
+      }
     }
 
     function role() {
@@ -275,6 +282,30 @@ service cloud.firestore {
                                             'traps', 'levator-scapulae', 'serratus-anterior', 'spine', 'abs', 'quads',
                                             'hamstrings', 'glutes', 'calves', 'adductors', 'abductors', 'cardio']
         && optionalLink(request.resource.data.link)
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // Meals shared by coaches, readable by every signed-in user, signed with the coach's public name.
+    match /meals/{id} {
+      function coach() {
+        return get(/databases/$(database)/documents/coaches/$(request.auth.uid)).data;
+      }
+
+      allow read: if request.auth != null;
+      allow delete: if request.auth != null && resource.data.coachId == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['coachId', 'coachName', 'title', 'photo', 'recipe', 'calories', 'proteinG',
+                                                 'mealType', 'timing', 'createdAt'])
+        && request.resource.data.coachId == request.auth.uid
+        && coach().status == 'approved' && request.resource.data.coachName == coach().displayName
+        && request.resource.data.title is string && request.resource.data.title.size() >= 2 && request.resource.data.title.size() <= 80
+        && request.resource.data.photo is string && request.resource.data.photo.size() < 400000
+        && request.resource.data.photo.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')
+        && request.resource.data.recipe is string && request.resource.data.recipe.size() >= 1 && request.resource.data.recipe.size() <= 3000
+        && request.resource.data.calories is int && request.resource.data.calories > 0 && request.resource.data.calories <= 5000
+        && request.resource.data.proteinG is number && request.resource.data.proteinG >= 0 && request.resource.data.proteinG <= 500
+        && request.resource.data.mealType in ['breakfast', 'lunch', 'dinner', 'snack']
+        && request.resource.data.timing in ['pre', 'post', 'any']
         && request.resource.data.createdAt == request.time;
     }
 

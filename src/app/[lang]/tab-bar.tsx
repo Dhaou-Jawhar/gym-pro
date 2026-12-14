@@ -10,6 +10,7 @@ const icons = {
   exercises: "M2 9v6M6 6v12M18 6v12M22 9v6M6 12h12",
   profile: "M20 21a8 8 0 0 0-16 0M12 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
   progress: "M3 3v18h18M7 15l4-4 3 3 6-6",
+  meals: "M7 2v20M4 2v6a3 3 0 0 0 6 0V2M17 22V2c-2 1.5-3 4-3 8s1 4.5 3 4.5",
 };
 
 // App navigation once signed in; tabs depend on the role.
@@ -25,6 +26,7 @@ export function TabBar({ t }: { t: Dictionary["nav"] }) {
     { key: "home", href: `/${lang}/home`, label: role === "admin" ? t.coaches : t.home, icon: icons.home },
     ...(role === "coach" ? [{ key: "exercises", href: `/${lang}/exercises`, label: t.exercises, icon: icons.exercises }] : []),
     ...(role === "student" ? [{ key: "progress", href: `/${lang}/progress`, label: t.progress, icon: icons.progress }] : []),
+    { key: "meals", href: `/${lang}/meals`, label: t.meals, icon: icons.meals },
     { key: "settings", href: `/${lang}/settings`, label: t.profile, icon: icons.profile },
   ];
   // Student and program pages are reached from home, so home stays highlighted there.
