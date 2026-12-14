@@ -1,7 +1,9 @@
 "use client";
 
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import logo from "../../../public/landing/logo.svg";
 import { logOut, useAuth } from "./auth-provider";
 import type { Dictionary } from "./dictionaries";
 import { Avatar } from "./home/avatar";
@@ -19,11 +21,7 @@ export function SiteHeader({ locale, t }: { locale: string; t: Dictionary["nav"]
         <Link href={signedIn ? `/${locale}/home` : `/${locale}`} className="flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-brand">
           <span className="relative">
             <span aria-hidden className="absolute inset-0 rounded-xl bg-brand opacity-60 blur-lg" />
-            <span className="relative flex size-9 rotate-3 items-center justify-center rounded-xl bg-linear-to-br from-emerald-400 to-emerald-600 shadow-[0_0_20px_rgb(16_185_129/0.6)]">
-              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="white" strokeWidth={2.5} strokeLinecap="round" aria-hidden>
-                <path d="M2 9v6M6 6v12M18 6v12M22 9v6M6 12h12" />
-              </svg>
-            </span>
+            <Image src={logo} alt="" className="relative size-10" />
           </span>
           <span className="title bg-linear-to-b from-white to-emerald-200 bg-clip-text text-lg text-transparent">Gym Pro</span>
         </Link>

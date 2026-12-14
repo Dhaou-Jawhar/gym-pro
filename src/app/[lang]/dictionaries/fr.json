@@ -11,8 +11,16 @@
     "progress": "Progrès"
   },
   "landing": {
-    "title": "Ton coach. Ton programme. Chaque semaine.",
-    "subtitle": "Ton coach prépare ton programme semaine par semaine. Tu notes tes charges à la salle, il suit tes progrès.",
+    "title": "Ton coach. Ton programme.",
+    "titleAccent": "Tes progrès.",
+    "subtitle": "Ton coach crée un programme d’entraînement personnalisé chaque semaine, et tu le suis dans l’app en notant tes séances, tes charges et ta progression.",
+    "features": {
+      "weekly": "Programme hebdo",
+      "loads": "Suivi des charges",
+      "pair": "Coach & élève",
+      "progress": "Progression"
+    },
+    "heroAlt": "Un coach montre à son élève son programme de la semaine sur téléphone.",
     "ctaStudent": "Trouver un coach",
     "ctaCoach": "Je suis coach",
     "haveAccount": "Déjà inscrit ?",
