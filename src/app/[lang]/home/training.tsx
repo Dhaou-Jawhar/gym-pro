@@ -9,6 +9,7 @@ import type { Dictionary } from "../dictionaries";
 import { SET_TYPE_EDGE, addDays, formatDay, mondayOf, type DayLog, type Program } from "../program/program";
 import { Brackets } from "../brackets";
 import { gifOf } from "../exercises/exercises";
+import { dayTops } from "../progress/progress-data";
 import { BarbellProgress } from "./barbell-progress";
 
 type Week = Program & { id: string };
@@ -22,8 +23,9 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
   const [weekId, setWeekId] = useState<string | null>(null);
   const [dayIndex, setDayIndex] = useState<number | null>(null);
   const [logs, setLogs] = useState<Record<string, DayLog>>({});
-  // exerciseId -> weights by set index, from the week before the one shown (tagged with that week's id).
-  const [lastTimeData, setLastTimeData] = useState<{ weekId: string; byExercise: Record<string, (number | null)[]> } | null>(null);
+  // Logs of every week before the one shown (tagged with that week's id): "last time" and personal records.
+  const [history, setHistory] = useState<{ weekId: string; weeks: Week[]; logs: Record<string, DayLog>[] } | null>(null);
+  const [cheer, setCheer] = useState<string | null>(null); // record message, shown for a few seconds
   const [error, setError] = useState(false);
   const [openGif, setOpenGif] = useState<string | null>(null); // exercise key
 
@@ -49,7 +51,6 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
     weeks?.find((w) => w.weekStart === thisMonday) ??
     weeks?.filter((w) => w.weekStart <= thisMonday).at(-1) ??
     weeks?.[0];
-  const previous = week && weeks ? weeks[weeks.indexOf(week) - 1] : undefined;
 
   const shownWeekId = week?.id;
   useEffect(() => {
@@ -59,22 +60,34 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
     );
   }, [shownWeekId]);
 
-  // shortcut: "last time" only looks one week back; keep a per-exercise history if coaches vary exercises week to week.
+  // shortcut: reads every earlier week's logs once per week shown; cap to recent weeks if histories get long.
+  const earlier = week && weeks ? weeks.slice(0, weeks.indexOf(week)) : null;
+  const earlierIds = earlier?.map((w) => w.id).join();
   useEffect(() => {
-    if (!previous) return;
-    getDocs(collection(firebase().db, "programs", previous.id, "logs")).then((snap) => {
-      const prevLogs = Object.fromEntries(snap.docs.map((d) => [d.id, d.data() as DayLog]));
-      const map: Record<string, (number | null)[]> = {};
-      previous.days.forEach((day, di) =>
-        day.exercises.forEach((ex) => {
-          const weights = ex.sets.map((s) => prevLogs[di]?.sets[s.key]?.weightKg ?? null);
-          if (weights.some((w) => w !== null)) map[ex.exerciseId] = weights;
-        }),
-      );
-      setLastTimeData({ weekId: previous.id, byExercise: map });
-    });
-  }, [previous]);
-  const lastTime = lastTimeData && lastTimeData.weekId === previous?.id ? lastTimeData.byExercise : {};
+    if (!earlier || !shownWeekId) return;
+    Promise.all(
+      earlier.map((w) => getDocs(collection(firebase().db, "programs", w.id, "logs")).then((s) => Object.fromEntries(s.docs.map((d) => [d.id, d.data() as DayLog])))),
+    ).then((logs) => setHistory({ weekId: shownWeekId, weeks: earlier, logs }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- earlierIds stands for earlier
+  }, [earlierIds, shownWeekId]);
+  const past = history?.weekId === shownWeekId ? history : null;
+
+  // "Last time": weights by set index from the week just before.
+  // shortcut: "last time" only looks one week back; keep a per-exercise history if coaches vary exercises week to week.
+  const lastTime: Record<string, (number | null)[]> = {};
+  const previous = past?.weeks.at(-1);
+  previous?.days.forEach((day, i) =>
+    day.exercises.forEach((ex) => {
+      const weights = ex.sets.map((s) => past!.logs.at(-1)![i]?.sets[s.key]?.weightKg ?? null);
+      if (weights.some((w) => w !== null)) lastTime[ex.exerciseId] = weights;
+    }),
+  );
+
+  useEffect(() => {
+    if (!cheer) return;
+    const id = setTimeout(() => setCheer(null), 5000);
+    return () => clearTimeout(id);
+  }, [cheer]);
 
   if (!weeks) return <p className="text-muted">{dict.home.loading}</p>;
   if (!week) return <p className="rounded-xl border-2 border-dashed border-fg/15 p-6 text-muted">{t.noProgram.replace("{coach}", coachName)}</p>;
@@ -85,6 +98,17 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
   const daySets = logs[di]?.sets ?? {};
   const setKeys = day.exercises.flatMap((e) => e.sets.map((s) => s.key));
   const doneCount = setKeys.filter((k) => daySets[k]?.done).length;
+
+  // Best completed weight per exercise before this day: earlier weeks, then earlier days of this week.
+  const bestBefore = new Map<string, number>();
+  const addBests = (d: Week["days"][number], log: DayLog | undefined) =>
+    dayTops(d, log).forEach((top) => bestBefore.set(top.exerciseId, Math.max(top.kg, bestBefore.get(top.exerciseId) ?? 0)));
+  past?.weeks.forEach((w, i) => w.days.forEach((d, j) => addBests(d, past.logs[i][j])));
+  week.days.slice(0, di).forEach((d, j) => addBests(d, logs[j]));
+  // A record: today's top set beats every earlier day. Unknown until the history has loaded.
+  const recordsOf = (sets: DayLog["sets"]) =>
+    past ? dayTops(day, { sets, completed: false }).filter((top) => top.kg > (bestBefore.get(top.exerciseId) ?? Infinity)) : [];
+  const records = new Map(recordsOf(daySets).map((r) => [r.setKey, r]));
 
   async function persist(sets: DayLog["sets"]) {
     setError(false);
@@ -102,6 +126,11 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
     const sets = { ...daySets, [key]: { ...(daySets[key] ?? { weightKg: null, done: false }), ...patch } };
     setLogs((l) => ({ ...l, [di]: { sets, completed: false } }));
     if (save) persist(sets);
+    // Celebrate when this tap makes a new record.
+    const record = recordsOf(sets).find((r) => r.setKey === key && !records.has(key));
+    if (record && patch.done) {
+      setCheer(t.recordToast.replace("{name}", record.name).replace("{weight}", kg(record.kg)).replace("{before}", kg(bestBefore.get(record.exerciseId)!)));
+    }
   }
 
   const kg = (n: number) => `${n} ${t.kg}`;
@@ -152,6 +181,13 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
           );
         })}
       </div>
+
+      {cheer && (
+        // Above the tab bar; a status message so screen readers announce it too.
+        <p role="status" className="glow fixed inset-x-4 bottom-24 z-40 mx-auto max-w-md rounded-xl border border-plate-yellow/40 bg-panel px-4 py-3 text-center font-semibold">
+          🏆 {cheer}
+        </p>
+      )}
 
       {day.exercises.length === 0 ? (
         <div className="rounded-xl border-2 border-dashed border-fg/15 p-6">
@@ -265,7 +301,14 @@ export function Training({ uid, relId, coachName, dict }: { uid: string; relId: 
                             ✓
                           </button>
                         </div>
-                        {last != null && <p className="ps-8 text-xs text-muted">{t.lastTime.replace("{kg}", String(last))}</p>}
+                        {(last != null || records.has(s.key)) && (
+                          <p className="flex flex-wrap items-center gap-2 ps-8 text-xs text-muted">
+                            {records.has(s.key) && (
+                              <span className="chip bg-plate-yellow/15 text-xs font-semibold text-plate-yellow">🏆 {t.record}</span>
+                            )}
+                            {last != null && t.lastTime.replace("{kg}", String(last))}
+                          </p>
+                        )}
                       </li>
                     );
                   })}

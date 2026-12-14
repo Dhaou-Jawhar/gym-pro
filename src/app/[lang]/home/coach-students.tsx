@@ -8,6 +8,7 @@ import { firebase } from "@/lib/firebase";
 import type { Dictionary } from "../dictionaries";
 import { mondayOf, type DayLog, type Program } from "../program/program";
 import { Avatar } from "./avatar";
+import { CoachRecords } from "./coach-records";
 import { isPaymentDue, type Relationship } from "./relationship";
 
 type Row = Relationship & { id: string };
@@ -62,6 +63,8 @@ export function CoachStudents({ uid, name, priceTND, dict }: { uid: string; name
         <Stat label={t.statOverdue} value={overdue} tone={overdue ? "text-plate-red" : undefined} />
         <Stat label={t.statRevenue} value={students.length * priceTND} unit="TND" />
       </dl>
+
+      <CoachRecords uid={uid} students={students} dict={dict} />
 
       {requests.length > 0 && (
         <section className="flex flex-col gap-2">

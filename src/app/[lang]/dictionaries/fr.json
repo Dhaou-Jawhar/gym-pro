@@ -225,7 +225,9 @@
     "markDone": "Valider la série",
     "lastTime": "Dernière fois : {kg} kg",
     "saveError": "Impossible d'enregistrer. Vérifie ta connexion et réessaie.",
-    "showMovement": "Voir le mouvement : {name}"
+    "showMovement": "Voir le mouvement : {name}",
+    "record": "Record",
+    "recordToast": "Nouveau record ! {name} : {weight} (avant {before})"
   },
   "muscles": {
     "pectorals": "Pectoraux",
@@ -332,7 +334,10 @@
     "weekNone": "Pas de programme cette semaine",
     "weekDraft": "Semaine en brouillon, pas encore publiée",
     "weekRest": "Semaine de repos",
-    "weekSessions": "{done}/{planned} séances"
+    "weekSessions": "{done}/{planned} séances",
+    "recordsTitle": "Nouveaux records",
+    "recordsHint": "Les 7 derniers jours",
+    "recordGain": "+{weight}"
   },
   "specialties": {
     "bodybuilding": "Musculation",

@@ -225,7 +225,9 @@
     "markDone": "تأكيد المجموعة",
     "lastTime": "آخر مرة: {kg} كغ",
     "saveError": "تعذّر الحفظ. تحقّق من اتصالك وحاول مجددًا.",
-    "showMovement": "عرض الحركة: {name}"
+    "showMovement": "عرض الحركة: {name}",
+    "record": "رقم قياسي",
+    "recordToast": "رقم قياسي جديد! {name}: {weight} (سابقًا {before})"
   },
   "muscles": {
     "pectorals": "الصدر",
@@ -332,7 +334,10 @@
     "weekNone": "لا يوجد برنامج هذا الأسبوع",
     "weekDraft": "الأسبوع مسودة، لم يُنشر بعد",
     "weekRest": "أسبوع راحة",
-    "weekSessions": "{done}/{planned} حصص"
+    "weekSessions": "{done}/{planned} حصص",
+    "recordsTitle": "أرقام قياسية جديدة",
+    "recordsHint": "آخر 7 أيام",
+    "recordGain": "+{weight}"
   },
   "specialties": {
     "bodybuilding": "كمال الأجسام",
